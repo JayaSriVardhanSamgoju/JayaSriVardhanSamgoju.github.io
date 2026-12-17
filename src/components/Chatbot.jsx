@@ -158,11 +158,17 @@ const Chatbot = ({ onNavigate, phase }) => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isStreaming]);
 
-  // Focus input when panel opens
+  // Focus input when panel opens + close on Escape
   useEffect(() => {
-    if (isOpen && inputRef.current) {
+    if (!isOpen) return;
+    if (inputRef.current) {
       setTimeout(() => inputRef.current?.focus(), 350);
     }
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen]);
 
   // Robot idle state + inactivity waving
@@ -409,6 +415,7 @@ const Chatbot = ({ onNavigate, phase }) => {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         aria-label="Open Ask Sri chat assistant"
+        aria-expanded={isOpen}
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -543,7 +550,7 @@ const Chatbot = ({ onNavigate, phase }) => {
 
             {/* Footer */}
             <div className="panel-footer">
-              <span>Powered by Gemini</span>
+              <span>Ask Sri · Portfolio AI Assistant</span>
             </div>
           </motion.div>
         )}

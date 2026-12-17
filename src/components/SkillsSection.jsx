@@ -7,17 +7,13 @@ const cats = [
   {
     id: 1,
     label: 'Programming Languages',
-    sub: '3 skills',
+    sub: '5 skills',
     emoji: '🖥️',
     title: 'Programming Languages',
-    desc: 'Core languages for system design, algorithm development, and low-level optimization.',
-    viz: 'bars',
-    bars: [
-      { l: 'Python', v: 92 },
-      { l: 'C', v: 70 },
-      { l: 'C++', v: 65 },
-    ],
-    highlight: ['Python'],
+    desc: 'Core languages used across backend services, frontend apps, databases, and DSA.',
+    viz: 'focus',
+    focusTags: ['Python', 'TypeScript', 'Java', 'SQL', 'C++ / C'],
+    highlight: ['Python', 'TypeScript'],
     skills: [
       {
         name: 'Python',
@@ -46,6 +42,29 @@ const cats = [
           <line x1="27" y1="18" x2="35" y2="18" stroke="#9575CD" stroke-width="1.5"/>
         </svg>`,
       },
+      {
+        name: 'TypeScript',
+        svg: `<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="28" height="28" rx="4" stroke="#3178C6" stroke-width="1.5" fill="rgba(49,120,198,0.12)"/>
+          <text x="10" y="24" fill="#3178C6" font-family="sans-serif" font-size="13" font-weight="bold">TS</text>
+        </svg>`,
+      },
+      {
+        name: 'Java',
+        svg: `<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 19h14v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-5z" stroke="#ED8B00" stroke-width="1.5"/>
+          <path d="M24 20h2.5a2.5 2.5 0 0 1 0 5H24" stroke="#ED8B00" stroke-width="1.5"/>
+          <path d="M14 14c1-2-1-4 0-6M19 14c1-2-1-4 0-6" stroke="#64ffda" stroke-width="1.3"/>
+        </svg>`,
+      },
+      {
+        name: 'SQL',
+        svg: `<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="18" cy="9" rx="11" ry="4" stroke="#4479A1" stroke-width="1.5"/>
+          <path d="M7 9v9c0 2.2 4.9 4 11 4s11-1.8 11-4V9" stroke="#4479A1" stroke-width="1.5"/>
+          <path d="M7 18v8c0 2.2 4.9 4 11 4s11-1.8 11-4v-8" stroke="#4479A1" stroke-width="1.5"/>
+        </svg>`,
+      },
     ],
   },
   {
@@ -54,14 +73,9 @@ const cats = [
     sub: '4 skills',
     emoji: '🧠',
     title: 'Machine Learning',
-    desc: 'Developing predictive models and statistical algorithms for complex data analysis.',
-    viz: 'bars',
-    bars: [
-      { l: 'Regression', v: 88 },
-      { l: 'Anomaly Det.', v: 85 },
-      { l: 'Model Eval.', v: 80 },
-      { l: 'Feature Eng.', v: 75 },
-    ],
+    desc: 'Predictive modeling, time-series forecasting, and streaming anomaly detection.',
+    viz: 'focus',
+    focusTags: ['Scikit-learn', 'XGBoost', 'Isolation Forest', 'Time-Series Forecasting'],
     highlight: ['Anomaly Detection'],
     skills: [
       {
@@ -231,18 +245,13 @@ const cats = [
   },
   {
     id: 5,
-    label: 'Vector Search',
+    label: 'Vector Search & Retrieval',
     sub: '4 skills',
     emoji: '🔍',
-    title: 'Vector Search',
-    desc: 'Architecting high-speed similarity search and retrieval systems for unstructured data.',
-    viz: 'bars',
-    bars: [
-      { l: 'FAISS', v: 90 },
-      { l: 'Vector DBs', v: 82 },
-      { l: 'Indexing', v: 78 },
-      { l: 'ANN', v: 75 },
-    ],
+    title: 'Vector Search & Retrieval',
+    desc: 'Hybrid retrieval pipelines combining dense vectors, BM25, RRF, and cross-encoder reranking.',
+    viz: 'focus',
+    focusTags: ['FAISS', 'pgvector', 'BM25 + RRF', 'Cross-Encoder Reranking'],
     highlight: ['FAISS'],
     skills: [
       {
@@ -291,13 +300,10 @@ const cats = [
     sub: '3 skills',
     emoji: '👁️',
     title: 'Computer Vision',
-    desc: 'Extracting meaningful features from images and video streams for real-time analysis.',
-    viz: 'bars',
-    bars: [
-      { l: 'OpenCV', v: 80 },
-      { l: 'Classification', v: 75 },
-      { l: 'Feature Ext.', v: 72 },
-    ],
+    desc: 'Extracting features from image and video streams for zone-based detection and automation.',
+    viz: 'focus',
+    focusTags: ['OpenCV', 'MediaPipe', 'Image Classification'],
+    highlight: [],
     highlight: [],
     skills: [
       {
@@ -499,7 +505,7 @@ const cats = [
 /* ============================================================
    DEFAULT STATE — Neural Network Animation
    ============================================================ */
-function buildDefaultState() {
+function buildDefaultState(isMobile = false) {
   // Micro-dots at random positions
   const dotPositions = [
     {l:5,t:10,s:1.2,o:0.08,c:'var(--accent)',d:0},{l:15,t:80,s:0.8,o:0.12,c:'#6e8efb',d:0.5},{l:25,t:30,s:1.5,o:0.06,c:'var(--accent)',d:1.2},
@@ -561,8 +567,8 @@ function buildDefaultState() {
         </svg>
       </div>
       <div class="skw-nn-hint">
-        <span class="skw-nn-arrow">←</span>
-        <span>Select a category to explore skills</span>
+        <span class="skw-nn-arrow" aria-hidden="true">${isMobile ? '↑' : '←'}</span>
+        <span>${isMobile ? 'Select a category above to explore skills' : 'Select a category to explore skills'}</span>
       </div>
     </div>
   `;
@@ -584,19 +590,13 @@ function buildSkillTile(skill, isHighlighted, idx) {
   `;
 }
 
-function buildBarsViz(bars) {
+function buildFocusViz(tags) {
   return `
-    <div class="skw-viz skw-viz-bars">
-      <div class="skw-viz-label">Proficiency</div>
-      ${bars.map((b, i) => `
-        <div class="skw-bar-row" style="animation-delay:${i * 0.08}s">
-          <span class="skw-bar-name">${b.l}</span>
-          <div class="skw-bar-track">
-            <div class="skw-bar-fill" data-target="${b.v}" style="width:0%"></div>
-          </div>
-          <span class="skw-bar-val">${b.v}%</span>
-        </div>
-      `).join('')}
+    <div class="skw-viz skw-viz-focus">
+      <div class="skw-viz-label">Applied Stack</div>
+      <div class="skw-focus-tags">
+        ${tags.map((tag) => `<span class="skw-focus-tag">${tag}</span>`).join('')}
+      </div>
     </div>
   `;
 }
@@ -649,7 +649,7 @@ function buildDetailPanel(cat) {
   ).join('');
 
   let vizHtml = '';
-  if (cat.viz === 'bars' && cat.bars) vizHtml = buildBarsViz(cat.bars);
+  if (cat.viz === 'focus' && cat.focusTags) vizHtml = buildFocusViz(cat.focusTags);
   else if (cat.viz === 'nodes') vizHtml = buildNodesViz();
   else if (cat.viz === 'particles') vizHtml = buildParticlesViz(cat.skills.length);
 
@@ -698,34 +698,18 @@ const SkillsSection = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Mount: show neural network default
-  useEffect(() => {
-    if (panelRef.current) panelRef.current.innerHTML = buildDefaultState();
-  }, []);
-
   // State changes: update panel
   useEffect(() => {
     if (!panelRef.current) return;
 
     const activeCat = cats.find(c => c.id === activeId);
     if (!activeCat) {
-      panelRef.current.innerHTML = buildDefaultState();
+      panelRef.current.innerHTML = buildDefaultState(isMobile);
       return;
     }
 
     panelRef.current.innerHTML = buildDetailPanel(activeCat);
-
-    // Animate bars
-    if (activeCat.viz === 'bars' && activeCat.bars) {
-      setTimeout(() => {
-        const fills = panelRef.current?.querySelectorAll('.skw-bar-fill');
-        fills?.forEach(fill => {
-          const target = fill.getAttribute('data-target');
-          if (target) fill.style.width = target + '%';
-        });
-      }, 60);
-    }
-  }, [activeId]);
+  }, [activeId, isMobile]);
 
   const handleSelect = (id) => {
     setActiveId(prev => (prev === id ? null : id));
@@ -754,14 +738,14 @@ const SkillsSection = () => {
                 aria-pressed={isActive}
               >
                 <span className="skw-cat-label">{cat.label}</span>
-                <span className={`skw-cat-sub ${isActive ? 'skw-cat-sub--active' : ''}`}>{cat.sub}</span>
+                <span className={`skw-cat-sub ${isActive ? 'skw-cat-sub--active' : ''}`}>{cat.skills.length} skills</span>
               </button>
             );
           })}
         </div>
 
         {/* RIGHT PANEL */}
-        <div ref={panelRef} className="skw-right-panel" />
+        <div ref={panelRef} className="skw-right-panel" aria-live="polite" />
       </div>
     </section>
   );

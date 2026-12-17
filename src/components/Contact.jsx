@@ -78,9 +78,28 @@ const Contact = () => {
 
     setStatus('loading');
     try {
-      const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || 'YOUR_SERVICE_ID';
-      const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID || 'YOUR_TEMPLATE_ID';
-      const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY || 'YOUR_PUBLIC_KEY';
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+      const isConfigured =
+        serviceId &&
+        templateId &&
+        publicKey &&
+        !serviceId.toLowerCase().includes('your_') &&
+        !templateId.toLowerCase().includes('your_') &&
+        !publicKey.toLowerCase().includes('your_');
+
+      if (!isConfigured) {
+        const subject = encodeURIComponent(`Portfolio inquiry from ${formData.name}`);
+        const body = encodeURIComponent(
+          `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+        );
+        window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+        setStatus('success');
+        setFormData({ name: '', email: '', message: '' });
+        setTimeout(() => setStatus('idle'), 6000);
+        return;
+      }
 
       await emailjs.send(
         serviceId,
@@ -101,9 +120,9 @@ const Contact = () => {
       setTimeout(() => setStatus('idle'), 6000);
     } catch (err) {
       console.error('EmailJS Error:', err);
-      setErrorMsg('Failed to send message. Please try again or email directly.');
+      setErrorMsg(`Could not send via form. Please email directly at ${personalInfo.email}.`);
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 4000);
+      setTimeout(() => setStatus('idle'), 5000);
     }
   };
 
@@ -181,7 +200,7 @@ const Contact = () => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.05 }}
         style={{ position: 'relative', zIndex: 1 }}
       >
         <motion.p className="section-label" variants={itemVariants}>
@@ -213,17 +232,17 @@ const Contact = () => {
             </motion.a>
 
             <div style={{ display: 'flex', gap: '16px', marginTop: '24px' }}>
-              <a href={`mailto:${personalInfo.email}`} className="social-icon-btn">
-                <Mail size={22} />
-                <span className="social-tooltip">Email Me</span>
+              <a href={`mailto:${personalInfo.email}`} className="social-icon-btn" aria-label="Email Jaya Sri Vardhan Samgoju">
+                <Mail size={22} aria-hidden="true" />
+                <span className="social-tooltip" aria-hidden="true">Email Me</span>
               </a>
-              <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
+              <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="social-icon-btn" aria-label="Visit GitHub profile">
                 <GithubIcon size={22} />
-                <span className="social-tooltip">Visit GitHub</span>
+                <span className="social-tooltip" aria-hidden="true">Visit GitHub</span>
               </a>
-              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
+              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon-btn" aria-label="Connect on LinkedIn">
                 <LinkedinIcon size={22} />
-                <span className="social-tooltip">Connect on LinkedIn</span>
+                <span className="social-tooltip" aria-hidden="true">Connect on LinkedIn</span>
               </a>
             </div>
           </motion.div>
@@ -298,18 +317,21 @@ const Contact = () => {
               <AnimatePresence mode="wait">
                 {status === 'error' && (
                   <motion.div
+                    role="alert"
                     initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                     style={{ color: '#ff6b6b', fontSize: '14px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
                   >
-                    <AlertCircle size={16} /> {errorMsg}
+                    <AlertCircle size={16} aria-hidden="true" /> {errorMsg}
                   </motion.div>
                 )}
                 {status === 'success' && (
                   <motion.div
+                    role="status"
+                    aria-live="polite"
                     initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                     style={{ color: 'var(--accent)', fontSize: '14px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
                   >
-                    <CheckCircle2 size={16} /> Your message has been successfully sent. Thank you for your feedback!
+                    <CheckCircle2 size={16} aria-hidden="true" /> Message prepared. You can also reach me directly at {personalInfo.email}.
                   </motion.div>
                 )}
               </AnimatePresence>

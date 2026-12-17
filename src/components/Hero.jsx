@@ -74,13 +74,13 @@ const Hero = ({ onViewWork }) => {
         <motion.h2 className="hero-role" variants={itemVariants}>
           <TypeAnimation
             sequence={[
-              'AI & ML Systems Engineer',
+              'AI & Full-Stack Systems Builder',
               1800,
-              'Full-Stack AI Builder',
+              'Backend & ML Engineer',
               1800,
-              'Agentic RAG Architect',
+              'Agentic RAG Developer',
               1800,
-              'Data Scientist',
+              'B.Tech CSE · RGUKT Ongole',
               1800,
             ]}
             wrapper="span"
@@ -92,7 +92,7 @@ const Hero = ({ onViewWork }) => {
         {/* Mobile Photo */}
         <motion.div className="hero-photo-mobile" variants={itemVariants}>
           <img
-            src="/assets/hero_portrait.png"
+            src="/assets/hero_portrait.jpg"
             alt="Portrait of Jaya Sri Vardhan Samgoju"
           />
         </motion.div>

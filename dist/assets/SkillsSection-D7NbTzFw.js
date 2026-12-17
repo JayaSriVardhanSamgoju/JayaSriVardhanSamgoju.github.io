@@ -1,4 +1,4 @@
-import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a=[{id:1,label:`Programming Languages`,sub:`3 skills`,emoji:`🖥️`,title:`Programming Languages`,desc:`Core languages for system design, algorithm development, and low-level optimization.`,viz:`bars`,bars:[{l:`Python`,v:92},{l:`C`,v:70},{l:`C++`,v:65}],highlight:[`Python`],skills:[{name:`Python`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a=[{id:1,label:`Programming Languages`,sub:`5 skills`,emoji:`🖥️`,title:`Programming Languages`,desc:`Core languages used across backend services, frontend apps, databases, and DSA.`,viz:`focus`,focusTags:[`Python`,`TypeScript`,`Java`,`SQL`,`C++ / C`],highlight:[`Python`,`TypeScript`],skills:[{name:`Python`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17.8 3C11.3 3 8.5 6 8.5 9.2v3.3h9.3v1.2H6.5c-3 0-4.5 2.8-4.5 5.6s1.5 5.6 4.5 5.6H8v3.5c0 3.2 2.8 5.6 9.3 5.6s9.7-2.4 9.7-5.6V25h-9.3v-1.2h9.3c3 0 5-2.8 5-5.6s-2-5.6-5-5.6H26V9.2C26 6 23.2 3 17.8 3z" fill="none" stroke="#4B8BBE" stroke-width="1.5"/>
           <path d="M17.8 3C11.3 3 8.5 6 8.5 9.2v3.3h9.3v1.2" fill="none" stroke="#FFD43B" stroke-width="1.2" opacity="0.7"/>
           <circle cx="13.5" cy="8.8" r="1.6" fill="#4B8BBE"/>
@@ -13,7 +13,18 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
           <line x1="21" y1="18" x2="29" y2="18" stroke="#9575CD" stroke-width="1.5"/>
           <line x1="31" y1="14" x2="31" y2="22" stroke="#9575CD" stroke-width="1.5"/>
           <line x1="27" y1="18" x2="35" y2="18" stroke="#9575CD" stroke-width="1.5"/>
-        </svg>`}]},{id:2,label:`Machine Learning`,sub:`4 skills`,emoji:`🧠`,title:`Machine Learning`,desc:`Developing predictive models and statistical algorithms for complex data analysis.`,viz:`bars`,bars:[{l:`Regression`,v:88},{l:`Anomaly Det.`,v:85},{l:`Model Eval.`,v:80},{l:`Feature Eng.`,v:75}],highlight:[`Anomaly Detection`],skills:[{name:`Regression & Classif.`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        </svg>`},{name:`TypeScript`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="28" height="28" rx="4" stroke="#3178C6" stroke-width="1.5" fill="rgba(49,120,198,0.12)"/>
+          <text x="10" y="24" fill="#3178C6" font-family="sans-serif" font-size="13" font-weight="bold">TS</text>
+        </svg>`},{name:`Java`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 19h14v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-5z" stroke="#ED8B00" stroke-width="1.5"/>
+          <path d="M24 20h2.5a2.5 2.5 0 0 1 0 5H24" stroke="#ED8B00" stroke-width="1.5"/>
+          <path d="M14 14c1-2-1-4 0-6M19 14c1-2-1-4 0-6" stroke="#64ffda" stroke-width="1.3"/>
+        </svg>`},{name:`SQL`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="18" cy="9" rx="11" ry="4" stroke="#4479A1" stroke-width="1.5"/>
+          <path d="M7 9v9c0 2.2 4.9 4 11 4s11-1.8 11-4V9" stroke="#4479A1" stroke-width="1.5"/>
+          <path d="M7 18v8c0 2.2 4.9 4 11 4s11-1.8 11-4v-8" stroke="#4479A1" stroke-width="1.5"/>
+        </svg>`}]},{id:2,label:`Machine Learning`,sub:`4 skills`,emoji:`🧠`,title:`Machine Learning`,desc:`Predictive modeling, time-series forecasting, and streaming anomaly detection.`,viz:`focus`,focusTags:[`Scikit-learn`,`XGBoost`,`Isolation Forest`,`Time-Series Forecasting`],highlight:[`Anomaly Detection`],skills:[{name:`Regression & Classif.`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <line x1="4" y1="30" x2="32" y2="30" stroke="#333" stroke-width="1"/>
           <line x1="4" y1="4" x2="4" y2="30" stroke="#333" stroke-width="1"/>
           <circle cx="8" cy="24" r="2" fill="#42A5F5"/><circle cx="12" cy="19" r="2" fill="#42A5F5"/>
@@ -100,7 +111,7 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
           <path d="M10 10 Q14 8 22 10" stroke="#26C6DA" stroke-width="1.2" fill="none"/>
           <path d="M10 14 Q16 16 26 14" stroke="#26C6DA" stroke-width="1.2" fill="none"/>
           <path d="M10 18 Q13 17 18 18" stroke="#26C6DA" stroke-width="1" fill="none" opacity="0.6"/>
-        </svg>`}]},{id:5,label:`Vector Search`,sub:`4 skills`,emoji:`🔍`,title:`Vector Search`,desc:`Architecting high-speed similarity search and retrieval systems for unstructured data.`,viz:`bars`,bars:[{l:`FAISS`,v:90},{l:`Vector DBs`,v:82},{l:`Indexing`,v:78},{l:`ANN`,v:75}],highlight:[`FAISS`],skills:[{name:`FAISS`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        </svg>`}]},{id:5,label:`Vector Search & Retrieval`,sub:`4 skills`,emoji:`🔍`,title:`Vector Search & Retrieval`,desc:`Hybrid retrieval pipelines combining dense vectors, BM25, RRF, and cross-encoder reranking.`,viz:`focus`,focusTags:[`FAISS`,`pgvector`,`BM25 + RRF`,`Cross-Encoder Reranking`],highlight:[`FAISS`],skills:[{name:`FAISS`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="18" cy="18" r="14" stroke="#1565C0" stroke-width="1.5" fill="none"/>
           <text x="10" y="24" fill="#42A5F5" font-family="Arial" font-size="16" font-weight="bold">F</text>
           <circle cx="27" cy="26" r="2" fill="#42A5F5"/>
@@ -122,7 +133,7 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
           <rect x="4" y="27" width="8" height="4" rx="1" fill="#42A5F5" opacity="0.9" stroke="#42A5F5" stroke-width="1"/>
           <line x1="28" y1="8" x2="28" y2="30" stroke="#555" stroke-width="1.2"/>
           <polyline points="26,12 28,8 30,12" stroke="#555" stroke-width="1.2"/>
-        </svg>`}]},{id:6,label:`Computer Vision`,sub:`3 skills`,emoji:`👁️`,title:`Computer Vision`,desc:`Extracting meaningful features from images and video streams for real-time analysis.`,viz:`bars`,bars:[{l:`OpenCV`,v:80},{l:`Classification`,v:75},{l:`Feature Ext.`,v:72}],highlight:[],skills:[{name:`OpenCV`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        </svg>`}]},{id:6,label:`Computer Vision`,sub:`3 skills`,emoji:`👁️`,title:`Computer Vision`,desc:`Extracting features from image and video streams for zone-based detection and automation.`,viz:`focus`,focusTags:[`OpenCV`,`MediaPipe`,`Image Classification`],highlight:[],highlight:[],skills:[{name:`OpenCV`,svg:`<svg viewBox="0 0 36 36" fill="none" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 4 A14 14 0 0 1 30 24" stroke="#EF5350" stroke-width="3" fill="none" stroke-linecap="round"/>
           <path d="M30 24 A14 14 0 0 1 6 24" stroke="#66BB6A" stroke-width="3" fill="none" stroke-linecap="round"/>
           <path d="M6 24 A14 14 0 0 1 18 4" stroke="#42A5F5" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -214,7 +225,7 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
           <circle cx="18" cy="18" r="1.5" fill="#FFA726"/>
           <line x1="7" y1="14" x2="11" y2="14" stroke="#42A5F5" stroke-width="1" opacity="0.5"/><line x1="7" y1="18" x2="11" y2="18" stroke="#42A5F5" stroke-width="1" opacity="0.5"/>
           <line x1="25" y1="18" x2="29" y2="18" stroke="#66BB6A" stroke-width="1" opacity="0.5"/>
-        </svg>`}]}];function o(){return`
+        </svg>`}]}];function o(e=!1){return`
     <div class="skw-nn-default">
       ${[{l:5,t:10,s:1.2,o:.08,c:`var(--accent)`,d:0},{l:15,t:80,s:.8,o:.12,c:`#6e8efb`,d:.5},{l:25,t:30,s:1.5,o:.06,c:`var(--accent)`,d:1.2},{l:40,t:15,s:.6,o:.1,c:`#f9a03f`,d:.8},{l:55,t:85,s:1,o:.14,c:`var(--accent)`,d:1.5},{l:70,t:20,s:1.8,o:.04,c:`#6e8efb`,d:.3},{l:80,t:70,s:.5,o:.16,c:`var(--accent)`,d:2},{l:90,t:45,s:1.3,o:.07,c:`#f9a03f`,d:1},{l:35,t:60,s:.9,o:.11,c:`#6e8efb`,d:1.8},{l:60,t:40,s:1.1,o:.09,c:`var(--accent)`,d:.6},{l:85,t:15,s:.7,o:.13,c:`var(--accent)`,d:2.2},{l:10,t:50,s:1.4,o:.05,c:`#f9a03f`,d:1.4},{l:50,t:5,s:.4,o:.15,c:`#6e8efb`,d:.9},{l:75,t:90,s:1.6,o:.06,c:`var(--accent)`,d:1.6},{l:20,t:65,s:.8,o:.1,c:`var(--accent)`,d:.4},{l:45,t:75,s:1,o:.08,c:`#6e8efb`,d:2.4},{l:65,t:55,s:.6,o:.12,c:`#f9a03f`,d:1.1},{l:30,t:90,s:1.2,o:.07,c:`var(--accent)`,d:.7},{l:95,t:60,s:.5,o:.14,c:`#6e8efb`,d:1.3},{l:50,t:50,s:1,o:.05,c:`var(--accent)`,d:1.9}].map((e,t)=>`
     <div class="skw-nn-dot" style="left:${e.l}%;top:${e.t}%;width:${e.s}px;height:${e.s}px;opacity:${e.o};background:${e.c};animation:neuralPulse ${2+t*.3}s ease-in-out ${e.d}s infinite"></div>
@@ -253,8 +264,8 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
         </svg>
       </div>
       <div class="skw-nn-hint">
-        <span class="skw-nn-arrow">←</span>
-        <span>Select a category to explore skills</span>
+        <span class="skw-nn-arrow" aria-hidden="true">${e?`↑`:`←`}</span>
+        <span>${e?`Select a category above to explore skills`:`Select a category to explore skills`}</span>
       </div>
     </div>
   `}function s(e,t,n){let r=t?`skw-tile--highlighted`:``,i=t?``:`opacity:0.7`;return`
@@ -265,17 +276,11 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
       <span class="skw-tile-name ${t?`skw-tile-name--hl`:``}">${e.name}</span>
     </div>
   `}function c(e){return`
-    <div class="skw-viz skw-viz-bars">
-      <div class="skw-viz-label">Proficiency</div>
-      ${e.map((e,t)=>`
-        <div class="skw-bar-row" style="animation-delay:${t*.08}s">
-          <span class="skw-bar-name">${e.l}</span>
-          <div class="skw-bar-track">
-            <div class="skw-bar-fill" data-target="${e.v}" style="width:0%"></div>
-          </div>
-          <span class="skw-bar-val">${e.v}%</span>
-        </div>
-      `).join(``)}
+    <div class="skw-viz skw-viz-focus">
+      <div class="skw-viz-label">Applied Stack</div>
+      <div class="skw-focus-tags">
+        ${e.map(e=>`<span class="skw-focus-tag">${e}</span>`).join(``)}
+      </div>
     </div>
   `}function l(){return`
     <div class="skw-viz skw-viz-nodes">
@@ -309,7 +314,7 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
         `).join(``)}
       </div>
     </div>
-  `}function d(e){let t=e.skills.map((t,n)=>s(t,e.highlight.includes(t.name),n)).join(``),n=``;return e.viz===`bars`&&e.bars?n=c(e.bars):e.viz===`nodes`?n=l():e.viz===`particles`&&(n=u(e.skills.length)),`
+  `}function d(e){let t=e.skills.map((t,n)=>s(t,e.highlight.includes(t.name),n)).join(``),n=``;return e.viz===`focus`&&e.focusTags?n=c(e.focusTags):e.viz===`nodes`?n=l():e.viz===`particles`&&(n=u(e.skills.length)),`
     <div class="skw-panel-inner" style="animation:tileIn 0.3s ease both">
       <div class="skw-panel-section-tag">SKILLS &amp; CAPABILITIES</div>
 
@@ -336,4 +341,4 @@ import{n as e,s as t,t as n}from"./jsx-runtime-B_R34ikJ.js";var r=t(e()),i=n(),a
 
       ${n}
     </div>
-  `}var f=()=>{let[e,t]=(0,r.useState)(null),n=(0,r.useRef)(null),[s,c]=(0,r.useState)(!1);(0,r.useEffect)(()=>{let e=()=>c(window.innerWidth<768);return e(),window.addEventListener(`resize`,e),()=>window.removeEventListener(`resize`,e)},[]),(0,r.useEffect)(()=>{n.current&&(n.current.innerHTML=o())},[]),(0,r.useEffect)(()=>{if(!n.current)return;let t=a.find(t=>t.id===e);if(!t){n.current.innerHTML=o();return}n.current.innerHTML=d(t),t.viz===`bars`&&t.bars&&setTimeout(()=>{(n.current?.querySelectorAll(`.skw-bar-fill`))?.forEach(e=>{let t=e.getAttribute(`data-target`);t&&(e.style.width=t+`%`)})},60)},[e]);let l=e=>{t(t=>t===e?null:e),s&&setTimeout(()=>{n.current?.scrollIntoView({behavior:`smooth`,block:`start`})},100)};return(0,i.jsxs)(`section`,{className:`section-container`,style:{paddingLeft:s?`24px`:void 0},children:[(0,i.jsx)(`p`,{className:`section-label`,children:`03 — Technical Skills`}),(0,i.jsx)(`h2`,{className:`section-title`,children:`Technical Expertise`}),(0,i.jsxs)(`div`,{className:`skw-wrapper ${s?`skw-wrapper--mobile`:``}`,children:[(0,i.jsx)(`div`,{className:`skw-left-col ${s?`skw-left-col--mobile`:``}`,children:a.map(t=>{let n=e===t.id;return(0,i.jsxs)(`button`,{className:`skw-cat-btn ${n?`skw-cat-btn--active`:``}`,onClick:()=>l(t.id),"aria-pressed":n,children:[(0,i.jsx)(`span`,{className:`skw-cat-label`,children:t.label}),(0,i.jsx)(`span`,{className:`skw-cat-sub ${n?`skw-cat-sub--active`:``}`,children:t.sub})]},t.id)})}),(0,i.jsx)(`div`,{ref:n,className:`skw-right-panel`})]})]})};export{f as default};
+  `}var f=()=>{let[e,t]=(0,r.useState)(null),n=(0,r.useRef)(null),[s,c]=(0,r.useState)(!1);(0,r.useEffect)(()=>{let e=()=>c(window.innerWidth<768);return e(),window.addEventListener(`resize`,e),()=>window.removeEventListener(`resize`,e)},[]),(0,r.useEffect)(()=>{if(!n.current)return;let t=a.find(t=>t.id===e);if(!t){n.current.innerHTML=o(s);return}n.current.innerHTML=d(t)},[e,s]);let l=e=>{t(t=>t===e?null:e),s&&setTimeout(()=>{n.current?.scrollIntoView({behavior:`smooth`,block:`start`})},100)};return(0,i.jsxs)(`section`,{className:`section-container`,style:{paddingLeft:s?`24px`:void 0},children:[(0,i.jsx)(`p`,{className:`section-label`,children:`03 — Technical Skills`}),(0,i.jsx)(`h2`,{className:`section-title`,children:`Technical Expertise`}),(0,i.jsxs)(`div`,{className:`skw-wrapper ${s?`skw-wrapper--mobile`:``}`,children:[(0,i.jsx)(`div`,{className:`skw-left-col ${s?`skw-left-col--mobile`:``}`,children:a.map(t=>{let n=e===t.id;return(0,i.jsxs)(`button`,{className:`skw-cat-btn ${n?`skw-cat-btn--active`:``}`,onClick:()=>l(t.id),"aria-pressed":n,children:[(0,i.jsx)(`span`,{className:`skw-cat-label`,children:t.label}),(0,i.jsxs)(`span`,{className:`skw-cat-sub ${n?`skw-cat-sub--active`:``}`,children:[t.skills.length,` skills`]})]},t.id)})}),(0,i.jsx)(`div`,{ref:n,className:`skw-right-panel`,"aria-live":`polite`})]})]})};export{f as default};

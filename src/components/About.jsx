@@ -80,8 +80,7 @@ const ThemedVisual = () => {
 
 /* macOS-style Code Window */
 const CodeSnippet = () => {
-  const codeString = `from langgraph.graph import StateGraph, END
-from langchain.agents import AgentExecutor
+  const codeString = `from langgraph.graph import StateGraph
 from typing import TypedDict, Annotated
 
 class AgentState(TypedDict):
@@ -90,22 +89,19 @@ class AgentState(TypedDict):
 
 def retrieve_docs(state: AgentState):
     """Hybrid search via FAISS + BM25"""
-    return {"context": vector_db.similarity_search(state.messages[-1])}
+    return {"context": vector_db.similarity_search(state["messages"][-1])}
 
 def llm_synthesize(state: AgentState):
-    """Generate response with Claude 3 / Gemini"""
-    response = llm.invoke([SystemMessage(content=sys_prompt)] + state.messages)
+    """Generate grounded response with citations"""
+    response = llm.invoke(state["messages"])
     return {"messages": [response]}
 
-# Build Multi-Agent RAG Pipeline
 workflow = StateGraph(AgentState)
 workflow.add_node("retrieve", retrieve_docs)
 workflow.add_node("synthesize", llm_synthesize)
 workflow.add_edge("retrieve", "synthesize")
 workflow.set_entry_point("retrieve")
-
-app = workflow.compile()
-print("🚀 Agentic RAG System Online")`;
+app = workflow.compile()`;
 
   return (
     <div className="about-code-window">
@@ -157,7 +153,7 @@ const About = ({ onNavigate }) => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.05 }}
       >
         <motion.p className="section-label" variants={itemVariants}>
           01 — Professional Overview

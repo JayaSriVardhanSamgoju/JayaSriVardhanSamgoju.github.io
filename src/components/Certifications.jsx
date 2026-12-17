@@ -80,7 +80,7 @@ const CertCard = ({ cert, index, isMobile }) => {
       variants={cardVariant}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.05 }}
     >
       {isEven ? (
         <>
@@ -113,7 +113,7 @@ const Certifications = () => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
+        viewport={{ once: true, amount: 0.05 }}
       >
         <motion.p className="section-label" variants={itemVariants}>
           04 — Credentials

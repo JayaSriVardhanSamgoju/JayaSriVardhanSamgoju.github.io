@@ -13,24 +13,21 @@
 
 export const personalInfo = {
   name: 'Jaya Sri Vardhan Samgoju',
-  title: 'ML & AI Engineer',
+  title: 'AI & Full-Stack Systems Engineer',
   email: 'srivardhansamgoju@gmail.com',
-  github: 'https://github.com/JayaSriVardhanSamgoju/Portfolio',
+  github: 'https://github.com/JayaSriVardhanSamgoju',
   linkedin: 'https://www.linkedin.com/in/jaya-sri-vardhan-samgoju/',
   resumePath: '/resume.pdf',
-  bio: 'Fusing data with intelligence to build state-of-the-art AI solutions. Passionate about machine learning, deep neural networks, and translating complex algorithms into impactful real-world applications.',
-  roles: ['AI Engineer', 'Data Scientist', 'ML Engineer', 'Works on LLMs'],
+  bio: 'Computer Science undergraduate building full-stack and AI-powered products with Python, FastAPI, PostgreSQL, React, TypeScript, and Docker.',
+  roles: ['AI & Full-Stack Systems Builder', 'Backend & ML Engineer', 'Agentic RAG Developer', 'B.Tech CSE · RGUKT Ongole'],
 };
 
 export const aboutContent = {
-  heading: 'Building Intelligent Systems Through Machine Learning',
+  heading: 'Building Reliable Full-Stack & AI Systems',
   paragraphs: [
-    'I am a Computer Science Engineering student and an aspiring Machine Learning Engineer with a strong interest in Artificial Intelligence, Data Science, and Software Development. I enjoy building intelligent systems that solve real-world problems using Machine Learning, Deep Learning, and modern software engineering practices.',
-    'Currently pursuing my B.Tech in Computer Science Engineering with a CGPA of 9.1, I have developed a solid foundation in Data Structures & Algorithms, Machine Learning, Deep Learning, Natural Language Processing (NLP), and System Design.',
-    'My technical expertise includes developing end-to-end Machine Learning pipelines, working with Deep Learning architectures such as CNNs, RNNs, and LSTMs, and building NLP-based applications. I have hands-on experience in Python, Java, Streamlit, Scikit-learn, TensorFlow, and data preprocessing techniques for building production-oriented AI solutions.',
-    'I have worked on several practical projects, including a Real-Time Industrial Equipment Failure Detection System, Disease Prediction Web Application, Student Performance Prediction, Phishing URL Detection, Sentiment Analysis using NLP, and Deep Learning-based classification systems. These projects helped me strengthen my skills in model development, data handling, deployment, and real-world problem solving.',
-    'I believe in learning by building. My focus is not only on understanding concepts deeply but also on implementing scalable and impactful solutions. Currently, I am expanding my expertise in Large Language Models (LLMs), NLP, Computer Vision, and advanced Machine Learning systems to become a highly skilled AI/ML Engineer.',
-    'I am actively seeking opportunities where I can contribute, learn, and grow while solving meaningful engineering problems through technology.',
+    'I am a Computer Science and Engineering undergraduate at RGUKT, Ongole (CGPA 9.1/10) building full-stack products and AI-backed pipelines from implementation through automated validation.',
+    'My backend and systems work centers on Python, FastAPI, PostgreSQL, Redis, Docker, and real-time Server-Sent Events (SSE), paired with React, Next.js, and TypeScript frontends.',
+    'Across projects like SynoptiQ, CloudPulse AI, and Real-Time Industrial Equipment Failure Detection, I focus on stateful LangGraph workflows, hybrid retrieval (FAISS + BM25 + Cross-Encoder reranking), streaming anomaly detection, and defense-in-depth guardrails.',
   ],
 };
 
@@ -122,28 +119,28 @@ export const skillCategories = [
 
 export const educationData = [
   {
-    degree: 'Bachelor of Technology — Computer Science Engineering',
-    institution: 'Rajiv Gandhi University of Knowledge and Technologies (RGUKT), Ongole',
-    period: '2022 – Present',
+    degree: 'Bachelor of Technology — Computer Science & Engineering',
+    institution: 'Rajiv Gandhi University of Knowledge Technologies (RGUKT), Ongole',
+    period: '2023 – Expected: 05/2027',
     cgpa: '9.1 / 10.0',
     highlight: true,
-    description: 'Specializing in Artificial Intelligence, Machine Learning, and Data Science. Active participant in research projects and technical competitions.',
+    description: 'Coursework in DSA, Machine Learning, Deep Learning, NLP, DBMS, Operating Systems, Computer Networks, and System Design.',
   },
   {
-    degree: 'Pre-University Course',
-    institution: 'RGUKT',
-    period: '2020 – 2022',
+    degree: 'Pre-University Course (PUC)',
+    institution: 'RGUKT, RK Valley',
+    period: '2021 – 2023',
     cgpa: '9.2 / 10.0',
     highlight: false,
-    description: 'Strong foundation in Mathematics, Physics, Chemistry, and Computer Science.',
+    description: 'Foundation in Mathematics, Physics, Chemistry, and Programming.',
   },
   {
     degree: 'Secondary Education — Class X',
-    institution: 'Jawahar Navodaya Vidyalaya, Maddirala',
-    period: 'Completed',
+    institution: 'Jawahar Navodaya Vidyalaya',
+    period: '83%',
     cgpa: null,
     highlight: false,
-    description: 'A central government residential school with focus on academic excellence and holistic development.',
+    description: 'Central government residential school focused on academic rigor and STEM fundamentals.',
   },
 ];
 

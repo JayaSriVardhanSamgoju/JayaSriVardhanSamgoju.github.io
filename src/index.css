@@ -56,6 +56,14 @@ img {
   max-width: 100%;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* --- Custom Cursor --- */
 .custom-cursor-dot {
   position: fixed;
@@ -2700,13 +2708,20 @@ img {
   transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.skw-bar-val {
-  font-size: 11px;
-  color: var(--accent);
+.skw-focus-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skw-focus-tag {
   font-family: var(--font-mono);
-  width: 32px;
-  text-align: right;
-  flex-shrink: 0;
+  font-size: 11.5px;
+  padding: 5px 12px;
+  border-radius: 16px;
+  background: rgba(100, 255, 218, 0.08);
+  border: 1px solid rgba(100, 255, 218, 0.22);
+  color: var(--accent);
 }
 
 /* NODES */

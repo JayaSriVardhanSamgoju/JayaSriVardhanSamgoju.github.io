@@ -95,7 +95,7 @@ const ProjectRow = ({ project, index, isMobile }) => {
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.05 }}
     >
       {isMobile ? (
         /* Mobile: always image top, content below */
@@ -135,7 +135,7 @@ const Projects = () => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
+        viewport={{ once: true, amount: 0.05 }}
       >
         <motion.p className="section-label" variants={fadeUp}>
           02 — AI & ML Portfolio

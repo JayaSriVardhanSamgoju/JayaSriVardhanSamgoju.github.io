@@ -8,17 +8,17 @@ const educationData = [
     side: 'left',
     icon: '🎓',
     accentColor: 'cyan',
-    degree: 'B.Tech — Computer Science Engineering',
+    degree: 'B.Tech — Computer Science & Engineering',
     institution: 'Rajiv Gandhi University of Knowledge Technologies, Ongole',
-    period: '2022 – 2026',
-    stage: '3rd Year',
+    period: '2023 – Expected: 05/2027',
+    stage: 'Undergraduate',
     cgpa: 9.1,
     highlights: [
-      'Strong foundation in AI/ML and Software Engineering',
-      'Multiple deployed Machine Learning & Deep Learning projects',
-      'Consistent top academic performance (9.1 CGPA)'
+      'Building full-stack and AI-powered systems with FastAPI, PostgreSQL, React, and LangGraph',
+      'Selected among Top 4 teams at KL University Hyderabad Hackathon (GST Reconciliation)',
+      'NPTEL Elite — Foundations of Deep Learning (81%)'
     ],
-    coursework: ['DSA','Machine Learning','Deep Learning','NLP','DBMS','Operating Systems','Computer Networks','OOP','System Design']
+    coursework: ['DSA', 'Machine Learning', 'Deep Learning', 'NLP', 'DBMS', 'Operating Systems', 'Computer Networks', 'OOP', 'System Design']
   },
   {
     id: 'puc',
@@ -26,13 +26,13 @@ const educationData = [
     icon: '⚛️',
     accentColor: 'indigo',
     degree: 'Pre-University Course (PUC)',
-    institution: 'RGUKT Pre-University, Ongole',
-    period: '2020 – 2022',
+    institution: 'RGUKT, RK Valley',
+    period: '2021 – 2023',
     stage: null,
     cgpa: 9.2,
     highlights: [
-      'Mastered Mathematics, Physics & Chemistry fundamentals',
-      'Early exposure to Programming Foundations'
+      'Mathematics, Physics & Chemistry core curriculum',
+      'Early programming and algorithmic problem-solving foundations'
     ],
     coursework: []
   },
@@ -42,13 +42,13 @@ const educationData = [
     icon: '📚',
     accentColor: 'emerald',
     degree: 'Secondary Education — Class X',
-    institution: 'Jawahar Navodaya Vidyalaya, Maddirala',
-    period: 'Until 2020',
+    institution: 'Jawahar Navodaya Vidyalaya',
+    period: 'Score: 83%',
     stage: null,
     cgpa: null,
     highlights: [
-      'Strong academic foundation at a premier national residential school',
-      'Selected via Navodaya entrance — highly competitive national exam'
+      'Central government residential school curriculum',
+      'Selected via Jawahar Navodaya Vidyalaya Selection Test (JNVST)'
     ],
     coursework: []
   }
@@ -98,7 +98,7 @@ const accentMap = {
 
 const EduCard = ({ item, index }) => {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
+  const inView = useInView(ref, { once: true, margin: '-20px' });
   const [isMobile, setIsMobile] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
