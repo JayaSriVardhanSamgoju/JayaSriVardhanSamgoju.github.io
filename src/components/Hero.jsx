@@ -1,86 +1,62 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Navigation } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ShieldCheck, Mail } from 'lucide-react';
 import { TypeAnimation } from 'react-type-animation';
 import { personalInfo } from '../data/portfolioData';
 
 /* Inline social SVGs since lucide-react no longer ships brand icons */
 const GithubIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
     <path d="M9 18c-4.51 2-5-2-7-2"/>
   </svg>
 );
 
 const LinkedinIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
     <rect width="4" height="12" x="2" y="9"/>
     <circle cx="4" cy="4" r="2"/>
   </svg>
 );
 
-const TwitterIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
-  </svg>
-);
-
-const MailIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="20" height="16" x="2" y="4" rx="2"/>
-    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-  </svg>
-);
-
 const Hero = ({ onViewWork }) => {
-  const [showNavHint, setShowNavHint] = useState(false);
-
-  // Show "scroll blocked" hint when user tries to scroll on hero
-  useEffect(() => {
-    let timeout;
-    const handleWheel = (e) => {
-      if (e.deltaY > 0) {
-        setShowNavHint(true);
-        clearTimeout(timeout);
-        timeout = setTimeout(() => setShowNavHint(false), 3000);
-      }
-    };
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      clearTimeout(timeout);
-    };
-  }, []);
-
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.14, delayChildren: 0.4 },
+      transition: { staggerChildren: 0.08 },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: { opacity: 1, y: 12 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] },
+      transition: { duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] },
     },
+  };
+
+  const handlePrimaryClick = (e) => {
+    if (onViewWork) {
+      e.preventDefault();
+      onViewWork();
+    }
   };
 
   return (
     <section className="hero-section" id="hero">
-      {/* Full background image — shows entire face as-is */}
+      {/* Full background portrait — left side */}
       <div className="hero-bg-image">
         <img
           src="/assets/hero_portrait.jpg"
           alt="Portrait of Jaya Sri Vardhan Samgoju"
+          fetchPriority="high"
         />
       </div>
 
-      {/* Text content overlaid on the right (black) side */}
+      {/* Text content overlaid on the right side */}
       <motion.div
         className="hero-content-overlay"
         variants={containerVariants}
@@ -98,17 +74,17 @@ const Hero = ({ onViewWork }) => {
         <motion.h2 className="hero-role" variants={itemVariants}>
           <TypeAnimation
             sequence={[
+              'AI & ML Systems Engineer',
+              1800,
+              'Full-Stack AI Builder',
+              1800,
+              'Agentic RAG Architect',
+              1800,
               'Data Scientist',
-              1500,
-              'AI Engineer',
-              1500,
-              'ML Engineer',
-              1500,
-              'Works on LLMs',
-              2000,
+              1800,
             ]}
             wrapper="span"
-            speed={50}
+            speed={55}
             repeat={Infinity}
           />
         </motion.h2>
@@ -117,7 +93,7 @@ const Hero = ({ onViewWork }) => {
         <motion.div className="hero-photo-mobile" variants={itemVariants}>
           <img
             src="/assets/hero_portrait.png"
-            alt="Portrait"
+            alt="Portrait of Jaya Sri Vardhan Samgoju"
           />
         </motion.div>
 
@@ -125,13 +101,51 @@ const Hero = ({ onViewWork }) => {
           {personalInfo.bio}
         </motion.p>
 
+        {/* Visible Trust & Identity Signals above the fold */}
+        <motion.div className="hero-trust-strip" variants={itemVariants}>
+          <span className="hero-trust-item">
+            <ShieldCheck size={14} aria-hidden="true" />
+            B.Tech CSE · RGUKT (9.1 CGPA) · NPTEL Deep Learning Elite
+          </span>
+          <a
+            href={`mailto:${personalInfo.email}`}
+            className="hero-trust-email"
+            aria-label={`Email ${personalInfo.email}`}
+          >
+            <Mail size={14} aria-hidden="true" />
+            <span>{personalInfo.email}</span>
+          </a>
+        </motion.div>
+
+        {/* Visually distinct Primary CTA + restrained secondary actions */}
+        <motion.div className="hero-actions-row" variants={itemVariants}>
+          <motion.a
+            href="#projects"
+            className="hero-cta-primary"
+            onClick={handlePrimaryClick}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            Explore Featured Projects <ArrowRight size={16} aria-hidden="true" />
+          </motion.a>
+
+          <a
+            href={personalInfo.resumePath}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hero-cta-secondary"
+          >
+            Resume (PDF)
+          </a>
+        </motion.div>
+
         <motion.div className="hero-socials" variants={itemVariants}>
           <a
-            href={personalInfo.github}
+            href="https://github.com/JayaSriVardhanSamgoju"
             target="_blank"
             rel="noopener noreferrer"
             className="hero-social-link"
-            aria-label="GitHub"
+            aria-label="GitHub Profile"
           >
             <GithubIcon />
           </a>
@@ -140,54 +154,12 @@ const Hero = ({ onViewWork }) => {
             target="_blank"
             rel="noopener noreferrer"
             className="hero-social-link"
-            aria-label="LinkedIn"
+            aria-label="LinkedIn Profile"
           >
             <LinkedinIcon />
           </a>
-          <a
-            href="https://twitter.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hero-social-link"
-            aria-label="Twitter"
-          >
-            <TwitterIcon />
-          </a>
-          <a
-            href={`mailto:${personalInfo.email}`}
-            className="hero-social-link"
-            aria-label="Email"
-          >
-            <MailIcon />
-          </a>
         </motion.div>
-
-        <motion.button
-          className="hero-cta hero-cta-compact"
-          variants={itemVariants}
-          onClick={onViewWork}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-        >
-          View My Work <ArrowRight size={16} />
-        </motion.button>
       </motion.div>
-
-      {/* "Use the navbar" scroll hint */}
-      <AnimatePresence>
-        {showNavHint && (
-          <motion.div
-            className="navbar-hint"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
-          >
-            <Navigation size={16} />
-            <span>Use the navbar to navigate through sections</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

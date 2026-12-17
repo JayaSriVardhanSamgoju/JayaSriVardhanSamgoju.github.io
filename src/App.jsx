@@ -1,103 +1,63 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useCallback, useEffect, Suspense, lazy } from 'react';
 import './index.css';
 
-import Preloader from './components/Preloader';
-import ScreenSplit from './components/ScreenSplit';
 import Hero from './components/Hero';
 import Navbar from './components/Navbar';
-import About from './components/About';
-import Projects from './components/Projects';
-import Education from './components/Education';
-import SkillsSection from './components/SkillsSection';
-import Certifications from './components/Certifications';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import Chatbot from './components/Chatbot';
 
-/*
-  Phase flow:
-  PRELOADER → SCREEN_SPLIT → HERO (navbar center) → SCROLLABLE (navbar left)
-  Home click → SCREEN_SPLIT → HERO (navbar center)
-*/
-
-const scrollVariants = {
-  initial: { opacity: 0 },
-  animate: {
-    opacity: 1,
-    transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-  exit: {
-    opacity: 0,
-    transition: { duration: 0.3, ease: 'easeInOut' },
-  },
-};
+const About = lazy(() => import('./components/About'));
+const Projects = lazy(() => import('./components/Projects'));
+const Education = lazy(() => import('./components/Education'));
+const SkillsSection = lazy(() => import('./components/SkillsSection'));
+const Certifications = lazy(() => import('./components/Certifications'));
+const Contact = lazy(() => import('./components/Contact'));
+const Footer = lazy(() => import('./components/Footer'));
+const Chatbot = lazy(() => import('./components/Chatbot'));
 
 function App() {
-  const [phase, setPhase] = useState('PRELOADER');
-  const [activeSection, setActiveSection] = useState('home');
-  const [navPosition, setNavPosition] = useState('center'); // 'center' | 'left'
-  const [navVisible, setNavVisible] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const scrollContainerRef = useRef(null);
+  const [activeSection, setActiveSection] = useState('hero');
+  const [showDeferred, setShowDeferred] = useState(false);
 
-  // Phase 1 complete → trigger screen split
-  const handlePreloaderDone = useCallback(() => {
-    setPhase('SCREEN_SPLIT');
+  // Defer below-the-fold chunks slightly until after initial paint so Hero LCP/FCP stay instant
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(() => setShowDeferred(true), { timeout: 300 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(() => setShowDeferred(true), 100);
+    return () => clearTimeout(timer);
   }, []);
 
-  // Phase 2 complete → show hero + navbar
-  const handleSplitDone = useCallback(() => {
-    setPhase('HERO');
-    setActiveSection('home');
-    setNavPosition('center');
-    setTimeout(() => setNavVisible(true), 600);
-    // Show navbar hint for 3 seconds
-    setShowHint(true);
-    setTimeout(() => setShowHint(false), 3000);
-  }, []);
+  // Navigation handler (smooth scroll across unified page)
+  const handleNavigate = useCallback((sectionId) => {
+    const targetId = sectionId === 'home' ? 'hero' : sectionId;
+    setActiveSection(targetId);
 
-  // Navigation handler
-  const handleNavigate = useCallback(
-    (sectionId) => {
-      if (sectionId === 'home') {
-        setNavVisible(false);
-        setPhase('SCREEN_SPLIT');
-        setActiveSection('home');
-        return;
+    const scrollTarget = () => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
       }
+    };
 
-      // Transition to scrollable page if coming from hero
-      if (phase === 'HERO') {
-        setNavPosition('left');
-        setPhase('SCROLLABLE');
-        setActiveSection(sectionId);
-        // Scroll to section after mount
-        setTimeout(() => {
-          const el = document.getElementById(sectionId);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
-        return;
-      }
+    if (!showDeferred && targetId !== 'hero') {
+      setShowDeferred(true);
+      setTimeout(scrollTarget, 120);
+      return;
+    }
 
-      // Already on scrollable page — just scroll
-      setActiveSection(sectionId);
-      const el = document.getElementById(sectionId);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    },
-    [phase]
-  );
+    scrollTarget();
+  }, [showDeferred]);
 
-  // View My Work button in hero
+  // Primary Hero CTA -> Explore Featured Projects
   const handleViewWork = useCallback(() => {
-    handleNavigate('about');
+    handleNavigate('projects');
   }, [handleNavigate]);
 
   // Track active section on scroll
   useEffect(() => {
-    if (phase !== 'SCROLLABLE') return;
+    if (!showDeferred) return;
 
-    const sectionIds = ['about', 'projects', 'education', 'skills', 'certifications', 'contact'];
+    const sectionIds = ['hero', 'about', 'projects', 'education', 'skills', 'certifications', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -115,55 +75,23 @@ function App() {
     });
 
     return () => observer.disconnect();
-  }, [phase]);
-
-  // Show hint when trying to scroll on the Hero section (mobile)
-  useEffect(() => {
-    if (phase !== 'HERO') return;
-
-    let hintTimeout;
-    const handleScroll = () => {
-      if (window.innerWidth <= 768) {
-        setShowHint(true);
-        if (hintTimeout) clearTimeout(hintTimeout);
-        hintTimeout = setTimeout(() => setShowHint(false), 2500);
-      }
-    };
-
-    window.addEventListener('wheel', handleScroll, { passive: true });
-    window.addEventListener('touchmove', handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('wheel', handleScroll);
-      window.removeEventListener('touchmove', handleScroll);
-      if (hintTimeout) clearTimeout(hintTimeout);
-    };
-  }, [phase]);
+  }, [showDeferred]);
 
   return (
     <div className="App">
-      {/* Phase 1 — Preloader */}
-      {phase === 'PRELOADER' && <Preloader onComplete={handlePreloaderDone} />}
+      <Navbar
+        visible={true}
+        position="left"
+        activeSection={activeSection === 'hero' ? 'home' : activeSection}
+        onNavigate={handleNavigate}
+        isHero={activeSection === 'hero'}
+      />
 
-      {/* Phase 2 — Screen Split Transition */}
-      {phase === 'SCREEN_SPLIT' && <ScreenSplit onComplete={handleSplitDone} />}
-
-      {/* Hero is always behind — visible when not loading other sections */}
-      {(phase === 'HERO' || phase === 'SCREEN_SPLIT') && (
+      <main id="main-content" className="scrollable-page">
         <Hero onViewWork={handleViewWork} />
-      )}
 
-      {/* Scrollable page with all sections */}
-      <AnimatePresence>
-        {phase === 'SCROLLABLE' && (
-          <motion.div
-            ref={scrollContainerRef}
-            variants={scrollVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="scrollable-page"
-          >
+        {showDeferred && (
+          <Suspense fallback={null}>
             <About onNavigate={handleNavigate} />
             <Projects />
             <Education />
@@ -172,40 +100,16 @@ function App() {
             </div>
             <Certifications />
             <Contact />
-            <Footer />
-          </motion.div>
+          </Suspense>
         )}
-      </AnimatePresence>
+      </main>
 
-      {/* Navbar */}
-      <Navbar
-        visible={navVisible}
-        position={navPosition}
-        activeSection={activeSection}
-        onNavigate={handleNavigate}
-        isHero={phase === 'HERO'}
-      />
-
-      {/* Chatbot — always visible after preloader */}
-      {(phase === 'HERO' || phase === 'SCROLLABLE') && (
-        <Chatbot onNavigate={handleNavigate} phase={phase} />
+      {showDeferred && (
+        <Suspense fallback={null}>
+          <Footer />
+          <Chatbot onNavigate={handleNavigate} phase="SCROLLABLE" />
+        </Suspense>
       )}
-
-      {/* Navbar hint — auto-dismisses after 3s */}
-      <AnimatePresence>
-        {showHint && (
-          <motion.div
-            className="navbar-hint"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.4 }}
-          >
-            <span>↑</span>
-            Use the navbar to navigate between sections
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

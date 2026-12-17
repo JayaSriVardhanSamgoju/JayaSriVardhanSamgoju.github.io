@@ -280,12 +280,6 @@ const EducationSection = () => {
   }, [isMobile]);
 
   useEffect(() => {
-    // Inject custom fonts & animations
-    const fontLink = document.createElement('link');
-    fontLink.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap';
-    fontLink.rel = 'stylesheet';
-    document.head.appendChild(fontLink);
-
     const styleTag = document.createElement('style');
     styleTag.innerHTML = `
       .edu-section {
@@ -541,7 +535,6 @@ const EducationSection = () => {
     document.head.appendChild(styleTag);
 
     return () => {
-      document.head.removeChild(fontLink);
       document.head.removeChild(styleTag);
     };
   }, []);
@@ -553,12 +546,12 @@ const EducationSection = () => {
       <div className="edu-orb-2" />
 
       <div className="section-header" style={{ position: 'relative', zIndex: 5, textAlign: 'center', marginBottom: '60px' }}>
-        <motion.div
+        <motion.p
           initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }} transition={{ duration: 0.5 }} className="section-tag"
+          viewport={{ once: true }} transition={{ duration: 0.5 }} className="section-label"
         >
           ACADEMIC BACKGROUND
-        </motion.div>
+        </motion.p>
         <motion.h2
           initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 }} className="section-title"

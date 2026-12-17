@@ -2,8 +2,6 @@
    GLOBAL DESIGN SYSTEM — Cinematic Dark Portfolio
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap');
-
 /* --- CSS Variables --- */
 :root {
   --bg-primary: #080808;
@@ -266,38 +264,120 @@ img {
 
 .hero-bio {
   font-family: var(--font-body);
-  font-size: clamp(13.5px, 1.05vw, 16px);
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.75;
-  max-width: 480px;
-  margin-bottom: 36px;
+  font-size: clamp(14px, 1.05vw, 16px);
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.7;
+  max-width: 490px;
+  margin-bottom: 20px;
   letter-spacing: 0.2px;
+}
+
+.hero-trust-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.hero-trust-item,
+.hero-trust-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.4px;
+}
+
+.hero-trust-email {
+  color: var(--accent);
+  transition: opacity 0.2s ease;
+}
+
+.hero-trust-email:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+.hero-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.hero-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: var(--accent);
+  color: #080808;
+  border: 1px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  box-shadow: 0 6px 24px rgba(100, 255, 218, 0.28);
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+}
+
+.hero-cta-primary:hover {
+  background: #7dffdf;
+  box-shadow: 0 8px 30px rgba(100, 255, 218, 0.42);
+  transform: translateY(-2px);
+}
+
+.hero-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.hero-cta-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
 }
 
 .hero-socials {
   display: flex;
-  gap: 16px;
-  margin-bottom: 36px;
+  gap: 12px;
+  margin-bottom: 0;
   justify-content: flex-end;
 }
 
 .hero-social-link {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.55);
-  transition: all 0.35s ease;
+  color: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
   background: transparent;
 }
 
 .hero-social-link:hover {
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.45);
   transform: translateY(-2px);
 }
 
@@ -361,57 +441,50 @@ img {
 }
 
 /* ============================================
-   VERTICAL NAVBAR
+   VERTICAL NAVBAR (Restrained left rail on desktop)
    ============================================ */
 .vertical-navbar {
   position: fixed;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
   z-index: 8000;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px 10px;
-  border-radius: 28px;
-  background: rgba(17, 17, 17, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-}
-
-/* Enhanced visibility when on hero */
-.navbar-hero-highlight {
-  background: rgba(17, 17, 17, 0.85);
-  border-color: var(--border-accent);
-  box-shadow: 0 0 30px rgba(100, 255, 218, 0.12), 0 8px 32px rgba(0, 0, 0, 0.4);
+  gap: 10px;
+  padding: 12px 8px;
+  border-radius: 24px;
+  background: rgba(14, 14, 14, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .nav-icon-btn {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   position: relative;
   cursor: pointer;
 }
 
 .nav-icon-btn:hover {
   color: var(--accent);
-  border-color: rgba(100, 255, 218, 0.3);
-  box-shadow: 0 0 18px var(--accent-dim);
-  transform: scale(1.1);
-  background: rgba(100, 255, 218, 0.05);
+  border-color: rgba(100, 255, 218, 0.25);
+  background: rgba(100, 255, 218, 0.06);
 }
 
 .nav-icon-btn.active {
-  color: var(--bg-primary);
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 24px var(--accent-glow);
+  color: var(--accent);
+  background: rgba(100, 255, 218, 0.12);
+  border-color: rgba(100, 255, 218, 0.35);
 }
 
 .nav-tooltip {
@@ -2049,6 +2122,15 @@ img {
     justify-content: center;
   }
 
+  .hero-trust-strip {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-actions-row {
+    justify-content: center;
+  }
+
   .hero-bio {
     text-align: center;
   }
@@ -2120,18 +2202,18 @@ img {
 
   .vertical-navbar {
     flex-direction: row;
-    bottom: 16px;
-    left: 50% !important;
-    top: auto !important;
-    transform: translateX(-50%) !important;
+    bottom: 14px;
+    left: 50%;
+    top: auto;
+    transform: translateX(-50%);
     border-radius: 24px;
-    gap: 6px;
-    padding: 10px 12px;
+    gap: 4px;
+    padding: 8px 10px;
   }
 
   .nav-icon-btn {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   .nav-tooltip {
@@ -2754,10 +2836,44 @@ img {
    RESPONSIVE — ALL DEVICES
    ============================================ */
 
-/* Tablets landscape */
+/* Tablets landscape & portrait */
 @media (max-width: 1024px) {
+  .hero-content-overlay {
+    width: 58%;
+    padding: 0 36px 0 24px;
+  }
+
   .section-container {
-    padding: 80px 48px 80px 48px;
+    padding: 80px 36px 96px 36px;
+  }
+
+  .vertical-navbar {
+    flex-direction: row;
+    bottom: 16px;
+    left: 50%;
+    top: auto;
+    transform: translateX(-50%);
+    border-radius: 24px;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .nav-tooltip {
+    display: none;
+  }
+
+  .ask-sri-fab {
+    bottom: 84px;
+    right: 16px;
+  }
+
+  .ask-sri-popup {
+    bottom: 152px;
+    right: 16px;
+  }
+
+  .ask-sri-panel {
+    bottom: 150px;
   }
 
   .proj-row {
@@ -3047,15 +3163,17 @@ img {
   .ask-sri-input { font-size: 16px; } /* prevents iOS auto-zoom */
 
   .ask-sri-fab {
-    bottom: 20px;
+    bottom: 82px;
     right: 16px;
+    width: 50px;
+    height: 50px;
   }
 
   .ask-sri-popup {
     right: 12px;
     left: 12px;
     max-width: none;
-    bottom: 86px;
+    bottom: 144px;
   }
 
   .ask-sri-popup::after { right: 36px; }
