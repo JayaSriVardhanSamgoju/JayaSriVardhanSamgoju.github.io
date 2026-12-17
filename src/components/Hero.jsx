@@ -34,20 +34,7 @@ const MailIcon = () => (
 );
 
 const Hero = ({ onViewWork }) => {
-  const photoRef = useRef(null);
   const [showNavHint, setShowNavHint] = useState(false);
-
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!photoRef.current) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 12;
-      const y = (e.clientY / window.innerHeight - 0.5) * 12;
-      photoRef.current.style.transform = `scale(1.05) translate(${x}px, ${y}px)`;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
 
   // Show "scroll blocked" hint when user tries to scroll on hero
   useEffect(() => {
@@ -70,7 +57,7 @@ const Hero = ({ onViewWork }) => {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.12, delayChildren: 0.3 },
+      transition: { staggerChildren: 0.14, delayChildren: 0.4 },
     },
   };
 
@@ -85,23 +72,22 @@ const Hero = ({ onViewWork }) => {
 
   return (
     <section className="hero-section" id="hero">
-      {/* Left Side — Info */}
+      {/* Full background image — shows entire face as-is */}
+      <div className="hero-bg-image">
+        <img
+          src="/assets/hero_portrait.jpg"
+          alt="Portrait of Jaya Sri Vardhan Samgoju"
+        />
+      </div>
+
+      {/* Text content overlaid on the right (black) side */}
       <motion.div
-        className="hero-left"
+        className="hero-content-overlay"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        <motion.p
-          variants={itemVariants}
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '14px',
-            color: 'var(--accent)',
-            marginBottom: '16px',
-            letterSpacing: '2px',
-          }}
-        >
+        <motion.p className="hero-greeting" variants={itemVariants}>
           HELLO, I'M
         </motion.p>
 
@@ -109,12 +95,12 @@ const Hero = ({ onViewWork }) => {
           {personalInfo.name}
         </motion.h1>
 
-        <motion.h2 className="hero-role" variants={itemVariants} style={{ color: 'var(--accent)' }}>
+        <motion.h2 className="hero-role" variants={itemVariants}>
           <TypeAnimation
             sequence={[
-              'AI Engineer',
-              1500,
               'Data Scientist',
+              1500,
+              'AI Engineer',
               1500,
               'ML Engineer',
               1500,
@@ -130,12 +116,12 @@ const Hero = ({ onViewWork }) => {
         {/* Mobile Photo */}
         <motion.div className="hero-photo-mobile" variants={itemVariants}>
           <img
-            src="/assets/profile_photo.png"
+            src="/assets/hero_portrait.png"
             alt="Portrait"
           />
         </motion.div>
 
-        <motion.p className="hero-bio" variants={itemVariants} style={{ color: '#c1c7d0' }}>
+        <motion.p className="hero-bio" variants={itemVariants}>
           {personalInfo.bio}
         </motion.p>
 
@@ -186,18 +172,6 @@ const Hero = ({ onViewWork }) => {
           View My Work <ArrowRight size={16} />
         </motion.button>
       </motion.div>
-
-      {/* Right Side — Photo */}
-      <div className="hero-right">
-        <img
-          ref={photoRef}
-          src="/assets/profile_photo.png"
-          alt="Portrait"
-          className="hero-photo"
-          style={{ transition: 'transform 0.3s ease-out' }}
-        />
-        <div className="hero-photo-vignette" />
-      </div>
 
       {/* "Use the navbar" scroll hint */}
       <AnimatePresence>
