@@ -1,169 +1,218 @@
+@layer tokens, reset, base, components, utilities;
+
 /* ==========================================================================
-   Signal & Paper — Design Tokens
-   Dark = control-room forest-black; Light = warm cream paper notebook.
-   Switched via data-theme on <html> before first paint.
+   Obsidian & Citrine (v4) — Design Tokens & Alternate Presets
+   Preset A (default): Obsidian (dark) / Bone & Ink (light)
+   Preset B: Graphite & Vermilion   (data-palette="B")
+   Preset C: Midnight & Cyan        (data-palette="C")
    ========================================================================== */
 
-:root,
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0B1410;
-  --bg-elev: #101C16;
-  --surface: #15251D;
-  --surface-hover: #1B2E24;
-  --ink: #F3EADB;
-  --ink-2: #A3B2A8;
-  --line: #233529;
-  --line-strong: #324B3B;
-  --forest: #2D493B;
-  --accent: #FF7F50;
-  --accent-ink: #FF9A75;
-  --accent-soft: rgba(255, 127, 80, 0.14);
-  --accent-contrast: #0B1410;
-  --sage: #7E9A84;
-  --panel: #0F1B15;
-  --panel-ink: #F3EADB;
-  --panel-ink-2: #A3B2A8;
-  --panel-line: #233529;
-  --danger: #FF8A75;
-  --ok: #7EC89B;
-  --guide-line: rgba(243, 234, 219, 0.055);
-  --dock-bg: rgba(21, 37, 29, 0.86);
-  --grain-opacity: 0.055;
-  --hero-gradient:
-    radial-gradient(55% 55% at 82% 0%, rgb(255 127 80 / 0.18), transparent 60%),
-    radial-gradient(75% 75% at 0% 100%, #2D493B, transparent 65%),
-    var(--bg);
-  --ambient-gradient:
-    radial-gradient(58% 42% at 84% 6%, rgb(255 127 80 / 0.16), transparent 62%),
-    radial-gradient(65% 48% at 6% 32%, rgb(45 73 59 / 0.42), transparent 65%),
-    radial-gradient(55% 45% at 88% 72%, rgb(45 73 59 / 0.34), transparent 66%),
-    radial-gradient(60% 42% at 18% 96%, rgb(11 20 16 / 0.9), transparent 70%);
+@layer tokens {
+  :root {
+    /* Typography */
+    --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Legacy aliases for Ask Sri & shared CSS compatibility */
-  --bg-primary: var(--bg);
-  --bg-secondary: var(--bg-elev);
-  --bg-surface: var(--surface);
-  --bg-surface-2: var(--surface-hover);
-  --text-primary: var(--ink);
-  --text-muted: var(--ink-2);
-  --text-dim: var(--ink-2);
-  --border-subtle: var(--line);
-  --border-accent: rgba(255, 127, 80, 0.45);
-  --accent-dim: var(--accent-soft);
-  --accent-glow: rgba(255, 127, 80, 0.25);
+    /* Layout */
+    --container-max: 1240px;
+    --gutter: clamp(20px, 4vw, 64px);
+    --section-py: clamp(72px, 10vw, 152px);
 
-  /* Syntax highlighting (dark panel) */
-  --tok-kw: #FF9A75;
-  --tok-str: #B5CBB2;
-  --tok-cmt: #7E9A84;
-  --tok-fn: #F3EADB;
-  --tok-num: #E2BE8A;
+    /* Radii */
+    --radius-sm: 8px;
+    --radius-btn: 10px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-press: 180ms;
+    --dur-hover: 340ms;
+    --dur-reveal: 700ms;
+  }
+
+  /* ── Preset A: Obsidian (dark) & Bone & Ink (light) ── */
+  :root,
+  [data-theme='dark'],
+  [data-palette='A'][data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #0A0B0E;
+    --bg-elev: #101217;
+    --surface: #151822;
+    --surface-2: #1B1F2B;
+    --ink: #ECEAE4;
+    --ink-2: #9EA3AF;
+    --line: #232836;
+    --line-strong: #32394D;
+    --accent: #D4FF3F;
+    --accent-contrast: #0A0B0E;
+    --accent-ink: #D4FF3F;
+    --accent-soft: rgba(212, 255, 63, 0.12);
+    --tone-2: #1F7A72;
+    --trace: #D4FF3F;
+    --panel: #0D0F14;
+    --panel-ink: #ECEAE4;
+    --panel-ink-2: #9EA3AF;
+    --panel-line: #232836;
+    --danger: #FF6B5E;
+    --ok: #9CE65A;
+    --guide-line: rgba(236, 234, 228, 0.055);
+    --dock-bg: rgba(16, 18, 23, 0.84);
+    --grain-opacity: 0.048;
+    --hero-gradient:
+      radial-gradient(50% 55% at 88% 0%, rgb(212 255 63 / 0.12), transparent 62%),
+      radial-gradient(70% 70% at 0% 100%, rgb(31 122 114 / 0.42), transparent 66%),
+      var(--bg);
+    --ambient-gradient:
+      radial-gradient(52% 38% at 88% 6%, rgb(212 255 63 / 0.08), transparent 62%),
+      radial-gradient(64% 48% at 6% 36%, rgb(31 122 114 / 0.28), transparent 66%),
+      radial-gradient(56% 42% at 86% 78%, rgb(31 122 114 / 0.2), transparent 66%);
+  }
+
+  [data-theme='light'],
+  [data-palette='A'][data-theme='light'] {
+    color-scheme: light;
+    --bg: #F4F2EC;
+    --bg-elev: #FAF9F5;
+    --surface: #ECE9E0;
+    --surface-2: #E3DFD3;
+    --ink: #0E1014;
+    --ink-2: #50555F;
+    --line: #D9D5C9;
+    --line-strong: #C3BEB0;
+    --accent: #D4FF3F;
+    --accent-contrast: #0E1014;
+    --accent-ink: #4D6A00; /* >= 5.1:1 on both --bg and --surface */
+    --accent-soft: rgba(212, 255, 63, 0.24);
+    --tone-2: #A9CFC7;
+    --trace: #0E1014;
+    --panel: #0D0F14;
+    --panel-ink: #ECEAE4;
+    --panel-ink-2: #9EA3AF;
+    --panel-line: #232836;
+    --danger: #B3261E;
+    --ok: #2D6A1F;
+    --guide-line: rgba(14, 16, 20, 0.055);
+    --dock-bg: rgba(250, 249, 245, 0.86);
+    --grain-opacity: 0.04;
+    --hero-gradient:
+      radial-gradient(55% 55% at 90% 0%, rgb(212 255 63 / 0.42), transparent 62%),
+      radial-gradient(60% 60% at 0% 100%, rgb(169 207 199 / 0.52), transparent 66%),
+      var(--bg);
+    --ambient-gradient:
+      radial-gradient(55% 40% at 90% 8%, rgb(212 255 63 / 0.22), transparent 62%),
+      radial-gradient(58% 46% at 6% 42%, rgb(169 207 199 / 0.34), transparent 65%),
+      radial-gradient(54% 40% at 86% 80%, rgb(169 207 199 / 0.22), transparent 65%);
+  }
+
+  /* ── Preset B: Graphite & Vermilion ── */
+  [data-palette='B'][data-theme='dark'] {
+    --bg: #0C0B0A;
+    --bg-elev: #12110F;
+    --surface: #171513;
+    --surface-2: #211E1B;
+    --ink: #F2EFE9;
+    --ink-2: #A29D94;
+    --line: #2A2623;
+    --line-strong: #3B3631;
+    --accent: #FF4B1F;
+    --accent-contrast: #0C0B0A;
+    --accent-ink: #FF6A45;
+    --accent-soft: rgba(255, 75, 31, 0.14);
+    --tone-2: #7A2410;
+    --trace: #FF4B1F;
+    --hero-gradient:
+      radial-gradient(50% 55% at 88% 0%, rgb(255 75 31 / 0.16), transparent 62%),
+      radial-gradient(70% 70% at 0% 100%, rgb(122 36 16 / 0.45), transparent 66%),
+      var(--bg);
+    --ambient-gradient:
+      radial-gradient(52% 38% at 88% 6%, rgb(255 75 31 / 0.1), transparent 62%),
+      radial-gradient(64% 48% at 6% 36%, rgb(122 36 16 / 0.3), transparent 66%);
+  }
+  [data-palette='B'][data-theme='light'] {
+    --bg: #F5F2EC;
+    --bg-elev: #FBF9F5;
+    --surface: #ECE7DF;
+    --surface-2: #E2DCD2;
+    --ink: #14110F;
+    --ink-2: #555049;
+    --line: #D8D1C7;
+    --line-strong: #C2B9AD;
+    --accent: #FF4B1F;
+    --accent-contrast: #0C0B0A;
+    --accent-ink: #B8320F;
+    --accent-soft: rgba(255, 75, 31, 0.14);
+    --tone-2: #F3C9B8;
+    --trace: #14110F;
+    --hero-gradient:
+      radial-gradient(55% 55% at 90% 0%, rgb(255 75 31 / 0.2), transparent 62%),
+      radial-gradient(60% 60% at 0% 100%, rgb(243 201 184 / 0.65), transparent 66%),
+      var(--bg);
+    --ambient-gradient:
+      radial-gradient(55% 40% at 90% 8%, rgb(255 75 31 / 0.12), transparent 62%),
+      radial-gradient(58% 46% at 6% 42%, rgb(243 201 184 / 0.4), transparent 65%);
+  }
+
+  /* ── Preset C: Midnight & Cyan ── */
+  [data-palette='C'][data-theme='dark'] {
+    --bg: #0B0D10;
+    --bg-elev: #10141A;
+    --surface: #151A21;
+    --surface-2: #1D242E;
+    --ink: #E9EEF5;
+    --ink-2: #98A3B3;
+    --line: #273140;
+    --line-strong: #37455A;
+    --accent: #40E0FF;
+    --accent-contrast: #0B0D10;
+    --accent-ink: #40E0FF;
+    --accent-soft: rgba(64, 224, 255, 0.12);
+    --tone-2: #123B5A;
+    --trace: #40E0FF;
+    --hero-gradient:
+      radial-gradient(50% 55% at 88% 0%, rgb(64 224 255 / 0.14), transparent 62%),
+      radial-gradient(70% 70% at 0% 100%, rgb(18 59 90 / 0.5), transparent 66%),
+      var(--bg);
+    --ambient-gradient:
+      radial-gradient(52% 38% at 88% 6%, rgb(64 224 255 / 0.08), transparent 62%),
+      radial-gradient(64% 48% at 6% 36%, rgb(18 59 90 / 0.34), transparent 66%);
+  }
+  [data-palette='C'][data-theme='light'] {
+    --bg: #F2F4F7;
+    --bg-elev: #F8FAFC;
+    --surface: #E7ECF2;
+    --surface-2: #DCE3EC;
+    --ink: #0B0D10;
+    --ink-2: #4B5563;
+    --line: #D0D7E2;
+    --line-strong: #B8C2D1;
+    --accent: #40E0FF;
+    --accent-contrast: #0B0D10;
+    --accent-ink: #00657A;
+    --accent-soft: rgba(64, 224, 255, 0.2);
+    --tone-2: #BFE3EE;
+    --trace: #0B0D10;
+    --hero-gradient:
+      radial-gradient(55% 55% at 90% 0%, rgb(64 224 255 / 0.28), transparent 62%),
+      radial-gradient(60% 60% at 0% 100%, rgb(191 227 238 / 0.65), transparent 66%),
+      var(--bg);
+    --ambient-gradient:
+      radial-gradient(55% 40% at 90% 8%, rgb(64 224 255 / 0.14), transparent 62%),
+      radial-gradient(58% 46% at 6% 42%, rgb(191 227 238 / 0.4), transparent 65%);
+  }
 }
 
-[data-theme='light'] {
-  color-scheme: light;
-  --bg: #F3EADB;
-  --bg-elev: #F9F4EA;
-  --surface: #ECE1CD;
-  --surface-hover: #E5D7BE;
-  --ink: #14201A;
-  --ink-2: #4F5E54;
-  --line: #D6C9B0;
-  --line-strong: #C1B092;
-  --forest: #2D493B;
-  --accent: #FF7F50;       /* fills, swashes, trace line, large text only */
-  --accent-ink: #A83B15;   /* small coral text on cream/surface (>= 5.0:1 AA) */
-  --accent-soft: rgba(255, 127, 80, 0.16);
-  --accent-contrast: #14201A;
-  --sage: #6E876B;
-  --panel: #0F1B15;        /* technical panels stay dark in light mode */
-  --panel-ink: #F3EADB;
-  --panel-ink-2: #A3B2A8;
-  --panel-line: #233529;
-  --danger: #A62D1B;
-  --ok: #26593B;
-  --guide-line: rgba(20, 32, 26, 0.055);
-  --dock-bg: rgba(249, 244, 234, 0.86);
-  --grain-opacity: 0.045;
-  --hero-gradient:
-    radial-gradient(60% 55% at 88% 8%, rgb(255 127 80 / 0.22), transparent 62%),
-    radial-gradient(55% 60% at 8% 95%, rgb(45 73 59 / 0.16), transparent 62%),
-    var(--bg);
-  --ambient-gradient:
-    radial-gradient(60% 42% at 88% 8%, rgb(255 127 80 / 0.2), transparent 62%),
-    radial-gradient(58% 48% at 6% 36%, rgb(45 73 59 / 0.13), transparent 64%),
-    radial-gradient(56% 44% at 86% 74%, rgb(168 187 160 / 0.24), transparent 65%),
-    radial-gradient(60% 40% at 15% 96%, rgb(45 73 59 / 0.12), transparent 68%);
-
-  /* Legacy aliases */
-  --bg-primary: var(--bg);
-  --bg-secondary: var(--bg-elev);
-  --bg-surface: var(--surface);
-  --bg-surface-2: var(--surface-hover);
-  --text-primary: var(--ink);
-  --text-muted: var(--ink-2);
-  --text-dim: var(--ink-2);
-  --border-subtle: var(--line);
-  --border-accent: rgba(168, 59, 21, 0.4);
-  --accent-dim: var(--accent-soft);
-  --accent-glow: rgba(255, 127, 80, 0.22);
-
-  /* Syntax highlighting stays crisp on dark --panel */
-  --tok-kw: #FF9A75;
-  --tok-str: #B5CBB2;
-  --tok-cmt: #7E9A84;
-  --tok-fn: #F3EADB;
-  --tok-num: #E2BE8A;
-}
-
-:root {
-  /* Typography */
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* Back-compat aliases used across legacy components */
-  --font-heading: var(--font-display);
-  --font-body: var(--font-sans);
-
-  /* Layout */
-  --container-max: 1240px;
-  --gutter: clamp(20px, 4vw, 64px);
-  --section-py: clamp(72px, 11vw, 168px);
-
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-
-  /* 8px spacing scale helpers */
-  --space-1: 8px;
-  --space-2: 16px;
-  --space-3: 24px;
-  --space-4: 32px;
-  --space-5: 40px;
-  --space-6: 48px;
-  --space-8: 64px;
-  --space-10: 80px;
-
-  /* Motion */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
-  --dur-press: 180ms;
-  --dur-hover: 340ms;
-  --dur-reveal: 700ms;
-  --dur-hero: 1000ms;
-}
-
-/* View Transitions circular reveal fallback crossfade */
+/* View Transitions circular reveal + fallback crossfade */
 html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
-  transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease, fill 250ms ease, stroke 250ms ease !important;
+  transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease,
+    fill 250ms ease, stroke 250ms ease !important;
 }
 
 ::view-transition-old(root),

@@ -1,23 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-palette="A">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B1410" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F3EADB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B1410" />
+    <meta name="theme-color" content="#0A0B0E" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4F2EC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A0B0E" />
 
-    <!-- Prevent flash of wrong theme before first paint -->
+    <!-- Prevent flash of wrong theme or motion preference before first paint -->
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('sp-theme');
+          var saved = localStorage.getItem('oc-theme');
           var theme = saved === 'light' || saved === 'dark'
             ? saved
             : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
           document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-palette', 'A');
+          if (localStorage.getItem('oc-motion') === 'reduced') {
+            document.documentElement.setAttribute('data-motion', 'reduced');
+          }
           var meta = document.querySelector('meta[name="theme-color"]:not([media])');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#F3EADB' : '#0B1410');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F2EC' : '#0A0B0E');
         } catch (e) {}
       })();
     </script>
@@ -28,8 +32,8 @@
     <!-- Primary Meta Tags -->
     <title>Jaya Sri Vardhan Samgoju — AI Engineer &amp; ML Systems</title>
     <meta name="title" content="Jaya Sri Vardhan Samgoju — AI Engineer & ML Systems" />
-    <meta name="description" content="Portfolio of Jaya Sri Vardhan Samgoju, Computer Science undergraduate at RGUKT Ongole building RAG pipelines, LangGraph agents, Machine Learning, Generative AI, and Python systems." />
-    <meta name="keywords" content="Jaya Sri Vardhan Samgoju, AI Engineer, Machine Learning, Generative AI, Agentic AI, RAG, LangGraph, Python, FastAPI, Portfolio" />
+    <meta name="description" content="Portfolio of Jaya Sri Vardhan Samgoju, B.Tech CSE undergraduate at RGUKT Ongole building IncidentLens, SynoptiQ, RAG pipelines, LangGraph agents, and Python ML backends." />
+    <meta name="keywords" content="Jaya Sri Vardhan Samgoju, AI Engineer, Machine Learning, Generative AI, Agentic AI, RAG, LangGraph, Python, FastAPI, IncidentLens, SynoptiQ" />
     <meta name="author" content="Jaya Sri Vardhan Samgoju" />
 
     <!-- Robots and Canonical -->
@@ -40,8 +44,8 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jayasrivardhansamgoju.github.io/" />
     <meta property="og:title" content="Jaya Sri Vardhan Samgoju — AI Engineer & ML Systems" />
-    <meta property="og:description" content="Computer Science undergraduate at RGUKT Ongole building RAG pipelines, multi-agent LangGraph workflows, and practical ML systems in Python." />
-    <meta property="og:image" content="https://jayasrivardhansamgoju.github.io/og-signal-paper.png" />
+    <meta property="og:description" content="B.Tech CSE undergraduate at RGUKT Ongole building evidence-grounded RAG pipelines, controlled tool-calling LLM systems, and ML backends in Python." />
+    <meta property="og:image" content="https://jayasrivardhansamgoju.github.io/og-obsidian-citrine.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -49,8 +53,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://jayasrivardhansamgoju.github.io/" />
     <meta name="twitter:title" content="Jaya Sri Vardhan Samgoju — AI Engineer & ML Systems" />
-    <meta name="twitter:description" content="Computer Science undergraduate at RGUKT Ongole building RAG pipelines, multi-agent LangGraph workflows, and practical ML systems in Python." />
-    <meta name="twitter:image" content="https://jayasrivardhansamgoju.github.io/og-signal-paper.png" />
+    <meta name="twitter:description" content="B.Tech CSE undergraduate at RGUKT Ongole building evidence-grounded RAG pipelines, controlled tool-calling LLM systems, and ML backends in Python." />
+    <meta name="twitter:image" content="https://jayasrivardhansamgoju.github.io/og-obsidian-citrine.png" />
 
     <!-- Schema.org Person JSON-LD -->
     <script type="application/ld+json">
@@ -59,9 +63,9 @@
         "@type": "Person",
         "name": "Jaya Sri Vardhan Samgoju",
         "jobTitle": "AI Engineer",
-        "description": "Computer Science undergraduate at RGUKT Ongole building RAG pipelines, multi-agent LangGraph workflows, and practical ML systems in Python.",
+        "description": "Computer Science undergraduate at RGUKT Ongole building RAG pipelines, controlled tool-calling LLM systems, and practical ML backends in Python.",
         "url": "https://jayasrivardhansamgoju.github.io/",
-        "image": "https://jayasrivardhansamgoju.github.io/og-signal-paper.png",
+        "image": "https://jayasrivardhansamgoju.github.io/og-obsidian-citrine.png",
         "alumniOf": {
           "@type": "CollegeOrUniversity",
           "name": "Rajiv Gandhi University of Knowledge Technologies (RGUKT), Ongole"
@@ -74,14 +78,13 @@
     </script>
 
     <style>
-      /* First-paint background to eliminate flash */
-      html[data-theme='dark'], html[data-theme='dark'] body { background: #0B1410; color: #F3EADB; }
-      html[data-theme='light'], html[data-theme='light'] body { background: #F3EADB; color: #14201A; }
+      html[data-theme='dark'], html[data-theme='dark'] body { background: #0A0B0E; color: #ECEAE4; }
+      html[data-theme='light'], html[data-theme='light'] body { background: #F4F2EC; color: #0E1014; }
     </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
-    <script type="module" src="/src/index.jsx"></script>
+    <script type="module" src="/src/index.tsx"></script>
   </body>
 </html>
