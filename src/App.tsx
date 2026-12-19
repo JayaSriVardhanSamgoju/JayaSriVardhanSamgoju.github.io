@@ -185,6 +185,9 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
     setIntroPhase('PRELOADER');
   }, [scrollToSection]);
 
+  const handlePreloaderDone = useCallback(() => setIntroPhase('SPLIT'), []);
+  const handleSplitDone = useCallback(() => setIntroPhase('DONE'), []);
+
   return (
     <div className="App">
       <a href="#main-content" className="skip-link">
@@ -196,12 +199,8 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
       <ScrollProgress visible={!introActive} />
       <PalettePreview />
 
-      <AnimatePresence>
-        {introPhase === 'PRELOADER' && (
-          <Preloader key="preloader" onComplete={() => setIntroPhase('SPLIT')} />
-        )}
-      </AnimatePresence>
-      {introPhase === 'SPLIT' && <ScreenSplit onComplete={() => setIntroPhase('DONE')} />}
+      {introPhase === 'PRELOADER' && <Preloader onComplete={handlePreloaderDone} />}
+      {introPhase === 'SPLIT' && <ScreenSplit onComplete={handleSplitDone} />}
 
       <Navbar
         activeSection={activeSection}

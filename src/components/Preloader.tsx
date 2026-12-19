@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { motion, animate } from 'motion/react';
 import { useMotion } from '../hooks/useMotion';
 
 const SESSION_KEY = 'oc-intro-seen';
@@ -11,8 +10,10 @@ interface PreloaderProps {
 const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const { reduced } = useMotion();
   const [counter, setCounter] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const [fading, setFading] = useState(false);
   const doneRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const finish = useCallback(() => {
     if (doneRef.current) return;
@@ -22,69 +23,70 @@ const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     } catch {
       // ignore storage errors
     }
-    onComplete();
-  }, [onComplete]);
+    setFading(true);
+    window.setTimeout(() => onCompleteRef.current(), 240);
+  }, []);
 
   useEffect(() => {
     if (reduced) {
-      const t = window.setTimeout(finish, 180);
+      const t = window.setTimeout(finish, 120);
       return () => window.clearTimeout(t);
     }
 
-    const controls = animate(0, 100, {
-      duration: 1.75,
-      ease: [0.65, 0, 0.35, 1],
-      onUpdate: (latest) => {
-        setCounter(Math.round(latest));
-        setProgress(latest / 100);
-      },
-      onComplete: () => {
-        window.setTimeout(finish, 180);
-      },
-    });
+    const duration = 1200;
+    const start = performance.now();
+    let rafId: number | null = null;
+
+    const tick = (now: number) => {
+      const pct = Math.min(100, Math.round(((now - start) / duration) * 100));
+      setCounter(pct);
+      if (pct < 100) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        window.setTimeout(finish, 120);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
 
     const onKey = () => {
-      controls.stop();
+      if (rafId !== null) cancelAnimationFrame(rafId);
       finish();
     };
     window.addEventListener('keydown', onKey, { once: true });
-    const safety = window.setTimeout(finish, 3200);
+    // Hard safety net so intro can never block the page
+    const safety = window.setTimeout(finish, 2200);
 
     return () => {
-      controls.stop();
+      if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKey);
       window.clearTimeout(safety);
     };
   }, [finish, reduced]);
 
   return (
-    <motion.div
+    <div
       className="preloader"
       onClick={finish}
       role="status"
       aria-live="polite"
       aria-label="Loading portfolio"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.25 } }}
+      style={{
+        opacity: fading ? 0 : 1,
+        pointerEvents: fading ? 'none' : 'auto',
+        transition: 'opacity 220ms ease',
+      }}
     >
       <div className="preloader-inner">
-        <motion.div
-          className="preloader-text"
-          initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        >
-          Initialising Portfolio...
-        </motion.div>
+        <div className="preloader-text">Initialising Portfolio...</div>
         <div className="preloader-track" aria-hidden="true">
-          <div className="preloader-bar" style={{ transform: `scaleX(${progress})` }} />
+          <div className="preloader-bar" style={{ transform: `scaleX(${counter / 100})` }} />
         </div>
         <div className="preloader-meta" aria-hidden="true">
           <span className="preloader-counter">{String(counter).padStart(3, '0')}</span>
           <span className="preloader-skip">Click or press any key to skip</span>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

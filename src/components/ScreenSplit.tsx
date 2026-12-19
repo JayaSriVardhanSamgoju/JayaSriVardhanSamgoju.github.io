@@ -10,12 +10,14 @@ const ScreenSplit: React.FC<ScreenSplitProps> = ({ onComplete }) => {
   const { reduced } = useMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const finishedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     const finish = () => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      onComplete();
+      onCompleteRef.current();
     };
 
     if (reduced) {

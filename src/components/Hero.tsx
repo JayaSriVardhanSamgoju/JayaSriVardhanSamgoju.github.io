@@ -100,8 +100,8 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
           {(personalInfo.availability || localTime) && (
             <motion.div
               className="hero-status-row"
-              initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
-              animate={ready ? { opacity: 1, y: 0 } : undefined}
+              initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: OUT_EXPO }}
             >
               {personalInfo.availability && (
@@ -120,9 +120,9 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
 
           <motion.p
             className="hero-greeting"
-            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
-            animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.5, delay: 0.06, ease: OUT_EXPO }}
+            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: OUT_EXPO }}
           >
             {personalInfo.greeting}
           </motion.p>
@@ -131,9 +131,9 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
             <span className="hero-name-mask">
               <motion.span
                 className="hero-name-line"
-                initial={reduced ? { opacity: 1 } : { y: '108%' }}
-                animate={ready ? (reduced ? { opacity: 1 } : { y: '0%' }) : undefined}
-                transition={{ duration: 0.72, delay: 0.1, ease: OUT_EXPO }}
+                initial={reduced ? { opacity: 1 } : { y: '100%' }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 0.68, delay: 0.08, ease: OUT_EXPO }}
               >
                 {personalInfo.firstNameLine}
               </motion.span>
@@ -142,19 +142,19 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
             <span className="hero-name-mask hero-name-mask--last">
               <motion.span
                 className="hero-name-line hero-name-line--italic"
-                initial={reduced ? { opacity: 1 } : { y: '108%' }}
-                animate={ready ? (reduced ? { opacity: 1 } : { y: '0%' }) : undefined}
-                transition={{ duration: 0.78, delay: 0.18, ease: OUT_EXPO }}
+                initial={reduced ? { opacity: 1 } : { y: '100%' }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: 0.72, delay: 0.14, ease: OUT_EXPO }}
               >
                 <span className="hero-last-wrap">
                   <motion.span
                     className="hero-swash"
                     aria-hidden="true"
                     initial={{ scaleX: 0 }}
-                    animate={ready ? { scaleX: 1 } : undefined}
+                    animate={ready ? { scaleX: 1 } : { scaleX: 1 }}
                     transition={{
-                      duration: reduced ? 0 : 0.68,
-                      delay: reduced ? 0 : 0.52,
+                      duration: reduced ? 0 : 0.62,
+                      delay: reduced ? 0 : 0.35,
                       ease: OUT_EXPO,
                     }}
                   />
@@ -166,18 +166,18 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
 
           <motion.p
             className="hero-bio"
-            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
-            animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.65, delay: 0.3, ease: OUT_EXPO }}
+            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: OUT_EXPO }}
           >
             {personalInfo.bio}
           </motion.p>
 
           <motion.div
             className="hero-role"
-            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
-            animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.58, delay: 0.38, ease: OUT_EXPO }}
+            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.25, ease: OUT_EXPO }}
           >
             <span className="hero-role-prefix" aria-hidden="true">&gt;_</span>
             <TypeWriter phrases={personalInfo.roles} className="hero-role-type" />
@@ -185,9 +185,9 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
 
           <motion.div
             className="hero-actions-row"
-            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 14 }}
-            animate={ready ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.62, delay: 0.46, ease: OUT_EXPO }}
+            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.58, delay: 0.3, ease: OUT_EXPO }}
           >
             <MagneticButton strength={8}>
               <button type="button" className="btn-primary" onClick={onViewWork}>
