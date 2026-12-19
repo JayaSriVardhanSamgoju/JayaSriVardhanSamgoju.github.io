@@ -31,7 +31,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({
       ) : (
         <Sun size={18} strokeWidth={1.7} aria-hidden="true" />
       )}
-      {showLabel && <span className="theme-toggle-label">{isLight ? 'Obsidian' : 'Bone'}</span>}
+      {showLabel && <span className="theme-toggle-label">{isLight ? 'Obsidian' : 'Cloud'}</span>}
       {tooltip && !showLabel && (
         <span className="nav-tooltip" aria-hidden="true">
           {isLight ? 'Dark (T)' : 'Light (T)'}

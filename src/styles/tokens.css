@@ -76,37 +76,40 @@
   [data-theme='light'],
   [data-palette='A'][data-theme='light'] {
     color-scheme: light;
-    --bg: #F4F2EC;
-    --bg-elev: #FAF9F5;
-    --surface: #ECE9E0;
-    --surface-2: #E3DFD3;
-    --ink: #0E1014;
-    --ink-2: #50555F;
-    --line: #D9D5C9;
-    --line-strong: #C3BEB0;
-    --accent: #D4FF3F;
-    --accent-contrast: #0E1014;
-    --accent-ink: #4D6A00; /* >= 5.1:1 on both --bg and --surface */
-    --accent-soft: rgba(212, 255, 63, 0.24);
-    --tone-2: #A9CFC7;
-    --trace: #0E1014;
-    --panel: #0D0F14;
-    --panel-ink: #ECEAE4;
-    --panel-ink-2: #9EA3AF;
-    --panel-line: #232836;
+    /* Graphite (#202020) · Cloud (#F6F5F1) · Vermilion (#E65B3F) · Silver (#A7AAA5) · Slate (#414B52) */
+    --bg: #F6F5F1;
+    --bg-elev: #FAF9F6;
+    --surface: #EDEBE5;
+    --surface-2: #E4E2DB;
+    --ink: #202020;
+    --ink-2: #414B52;
+    --line: rgba(167, 170, 165, 0.55);
+    --line-strong: #A7AAA5;
+    --accent: #E65B3F;          /* Vermilion — fills, swashes, highlights, indicators */
+    --accent-contrast: #202020; /* Graphite on Vermilion (4.61:1 AA) */
+    --accent-ink: #B83E26;      /* Deepened Vermilion for small text on Cloud/surface (>= 4.7:1 AA) */
+    --accent-soft: rgba(230, 91, 63, 0.12);
+    --tone-2: #414B52;          /* Slate — cool gradient counterpoint */
+    --silver: #A7AAA5;
+    --trace: #202020;           /* Graphite trace line with Vermilion dot head */
+    --panel: #202020;           /* Technical panels stay Graphite in light mode */
+    --panel-ink: #F6F5F1;
+    --panel-ink-2: #A7AAA5;
+    --panel-line: #34393D;
     --danger: #B3261E;
-    --ok: #2D6A1F;
-    --guide-line: rgba(14, 16, 20, 0.055);
-    --dock-bg: rgba(250, 249, 245, 0.86);
-    --grain-opacity: 0.04;
+    --ok: #2D6A3E;
+    --guide-line: rgba(65, 75, 82, 0.08);
+    --dock-bg: rgba(246, 245, 241, 0.84);
+    --grain-opacity: 0.038;
     --hero-gradient:
-      radial-gradient(55% 55% at 90% 0%, rgb(212 255 63 / 0.42), transparent 62%),
-      radial-gradient(60% 60% at 0% 100%, rgb(169 207 199 / 0.52), transparent 66%),
+      radial-gradient(56% 54% at 88% 4%, rgb(230 91 63 / 0.16), transparent 62%),
+      radial-gradient(64% 58% at 6% 96%, rgb(65 75 82 / 0.14), transparent 66%),
+      radial-gradient(48% 42% at 52% 48%, rgb(167 170 165 / 0.14), transparent 70%),
       var(--bg);
     --ambient-gradient:
-      radial-gradient(55% 40% at 90% 8%, rgb(212 255 63 / 0.22), transparent 62%),
-      radial-gradient(58% 46% at 6% 42%, rgb(169 207 199 / 0.34), transparent 65%),
-      radial-gradient(54% 40% at 86% 80%, rgb(169 207 199 / 0.22), transparent 65%);
+      radial-gradient(54% 38% at 88% 8%, rgb(230 91 63 / 0.11), transparent 62%),
+      radial-gradient(60% 44% at 6% 42%, rgb(65 75 82 / 0.10), transparent 66%),
+      radial-gradient(54% 40% at 84% 78%, rgb(167 170 165 / 0.16), transparent 65%);
   }
 
   /* ── Preset B: Graphite & Vermilion ── */

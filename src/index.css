@@ -187,6 +187,28 @@
     margin-bottom: 24px;
   }
 
+  [data-theme='light'] .sp-trace-divider {
+    background: linear-gradient(90deg, #E65B3F 0%, #414B52 58%, rgba(167, 170, 165, 0.25) 100%);
+    opacity: 0.9;
+  }
+
+  [data-theme='light'] .hero-swash {
+    background: linear-gradient(95deg, #E65B3F 0%, #EF7356 100%);
+  }
+
+  [data-theme='light'] .btn-primary {
+    background: linear-gradient(135deg, #E65B3F 0%, #ED6C50 100%);
+    border-color: #D95035;
+  }
+
+  [data-theme='light'] .edu-spine-fill {
+    background: linear-gradient(180deg, #E65B3F 0%, #414B52 65%, #A7AAA5 100%);
+  }
+
+  [data-theme='light'] .scroll-progress-trace {
+    background: linear-gradient(90deg, #414B52 0%, #E65B3F 100%);
+  }
+
   .sp-trace-head {
     position: absolute;
     right: -3px;

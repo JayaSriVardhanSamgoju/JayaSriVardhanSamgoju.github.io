@@ -33,7 +33,7 @@ function getInitialTheme(): Theme {
 }
 
 function updateThemeMeta(theme: Theme) {
-  const color = theme === 'light' ? '#F4F2EC' : '#0A0B0E';
+  const color = theme === 'light' ? '#F6F5F1' : '#0A0B0E';
   const meta =
     document.querySelector('meta[name="theme-color"]:not([media])') ||
     document.querySelector('meta[name="theme-color"]');
