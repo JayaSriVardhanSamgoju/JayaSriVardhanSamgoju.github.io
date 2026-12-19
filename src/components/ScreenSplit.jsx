@@ -8,117 +8,165 @@ const ScreenSplit = ({ onComplete }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Create sparkle particles
-    const particles = [];
-    const particleCount = 50;
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
-      const speed = 2 + Math.random() * 4;
-      particles.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        size: 1 + Math.random() * 2.5,
-        opacity: 0.8 + Math.random() * 0.2,
-        life: 1,
+    if (prefersReduced) {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (onComplete) onComplete();
+        },
       });
+      tl.to(overlayRef.current, { opacity: 0, duration: 0.2, ease: 'power1.out' });
+      return () => tl.kill();
     }
 
-    let animFrame;
+    const canvas = canvasRef.current;
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let animFrame = null;
+    let active = true;
+
+    const getTokenColor = (name, fallback) => {
+      try {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const coral = getTokenColor('--accent', '#FF7F50');
+    const cream = '#F3EADB';
+    const sage = getTokenColor('--sage', '#7E9A84');
+    const palette = [coral, cream, sage];
+
+    let particles = [];
+    const initCanvas = () => {
+      if (!canvas || !ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const particleCount = 50;
+      particles = Array.from({ length: particleCount }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.45;
+        const speed = 2.4 + Math.random() * 4.2;
+        return {
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.2 + Math.random() * 2.2,
+          color: palette[i % palette.length],
+          life: 1,
+        };
+      });
+    };
+
+    initCanvas();
+
     const animateParticles = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!active || !ctx || !canvas) return;
+      if (document.hidden) {
+        animFrame = requestAnimationFrame(animateParticles);
+        return;
+      }
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       let allDead = true;
 
-      particles.forEach((p) => {
-        if (p.life <= 0) return;
+      for (const p of particles) {
+        if (p.life <= 0) continue;
         allDead = false;
         p.x += p.vx;
         p.y += p.vy;
+        // Radial deceleration
+        p.vx *= 0.965;
+        p.vy *= 0.965;
         p.life -= 0.018;
-        p.opacity = p.life * 0.9;
 
+        ctx.globalAlpha = Math.max(0, p.life * 0.9);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+        ctx.fillStyle = p.color;
         ctx.fill();
 
-        // Glow effect
+        ctx.globalAlpha = Math.max(0, p.life * 0.16);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(100, 255, 218, ${p.opacity * 0.15})`;
+        ctx.arc(p.x, p.y, p.size * 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
         ctx.fill();
-      });
+      }
+      ctx.globalAlpha = 1;
 
-      if (!allDead) {
+      if (!allDead && active) {
         animFrame = requestAnimationFrame(animateParticles);
       }
     };
 
-    // GSAP timeline for split + rotate
     const tl = gsap.timeline({
       onComplete: () => {
-        cancelAnimationFrame(animFrame);
+        active = false;
+        if (animFrame) cancelAnimationFrame(animFrame);
         if (onComplete) onComplete();
       },
     });
 
-    tl.to(
-      [topRef.current, bottomRef.current],
-      {
-        duration: 0.1,
-        opacity: 1,
-      }
-    );
-
+    tl.to([topRef.current, bottomRef.current], { duration: 0.08, opacity: 1 });
     tl.to(
       topRef.current,
       {
-        y: '-60%',
+        y: '-65%',
         rotation: -10,
         opacity: 0,
-        duration: 1.3,
+        duration: 1.15,
         ease: 'power3.inOut',
       },
-      0.1
+      0.08
     );
-
     tl.to(
       bottomRef.current,
       {
-        y: '60%',
+        y: '65%',
         rotation: 10,
         opacity: 0,
-        duration: 1.3,
+        duration: 1.15,
         ease: 'power3.inOut',
       },
-      0.1
+      0.08
     );
+    tl.call(animateParticles, [], 0.08);
 
-    // Start particles at the same time
-    tl.call(animateParticles, [], 0.1);
+    const safety = window.setTimeout(() => {
+      if (active) {
+        active = false;
+        tl.kill();
+        if (animFrame) cancelAnimationFrame(animFrame);
+        if (onComplete) onComplete();
+      }
+    }, 2000);
 
     return () => {
+      active = false;
       tl.kill();
-      cancelAnimationFrame(animFrame);
+      window.clearTimeout(safety);
+      if (animFrame) cancelAnimationFrame(animFrame);
     };
   }, [onComplete]);
 
   return (
     <>
-      <div className="screen-split-overlay" ref={overlayRef}>
+      <div className="screen-split-overlay" ref={overlayRef} aria-hidden="true">
         <div className="screen-split-top" ref={topRef} />
         <div className="screen-split-bottom" ref={bottomRef} />
       </div>
-      <canvas className="sparkle-canvas" ref={canvasRef} />
+      <canvas className="sparkle-canvas" ref={canvasRef} aria-hidden="true" />
     </>
   );
 };

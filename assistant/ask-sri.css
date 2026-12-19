@@ -4,12 +4,12 @@
    No hardcoded values. Inherits everything.
    ============================================= */
 
-/* ── Robot CSS Variable Mapping ── */
+/* ── Robot CSS Variable Mapping (Signal & Paper tokens) ── */
 #ask-sri-robot {
-  color: var(--text-primary, #e0e0e0);
-  --robot-body-color: var(--bg-surface, #252525);
-  --robot-panel-color: rgba(255,255,255,0.15);
-  --accent-color: var(--accent, #3dffc0);
+  color: var(--ink, #F3EADB);
+  --robot-body-color: var(--surface, #15251D);
+  --robot-panel-color: rgba(126, 154, 132, 0.25);
+  --accent-color: var(--accent, #FF7F50);
 }
 
 /* ── FAB Button ── */
@@ -17,31 +17,31 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  border: none;
+  border: 1px solid var(--line-strong, #324B3B);
   cursor: pointer;
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
-  background: var(--accent, #3dffc0);
-  color: var(--bg-primary, #0d0d0d);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  font-size: 22px;
+  background: var(--accent, #FF7F50);
+  color: var(--accent-contrast, #0B1410);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
-.ask-sri-fab:hover  { transform: scale(1.1); }
+.ask-sri-fab:hover  { transform: scale(1.06); }
 .ask-sri-fab:active { transform: scale(0.95); }
 
 .fab-notification-dot {
   position: absolute;
-  top: 8px; right: 8px;
+  top: 6px; right: 6px;
   width: 10px; height: 10px;
   border-radius: 50%;
-  background: #ff4444;
-  border: 2px solid var(--bg-primary, #0d0d0d);
+  background: var(--ink, #F3EADB);
+  border: 2px solid var(--accent, #FF7F50);
   display: none;
   animation: dotPulse 1.5s ease-in-out infinite;
 }
@@ -55,20 +55,20 @@
 /* ── Chat Panel ── */
 .ask-sri-panel {
   position: fixed;
-  bottom: 96px;
+  bottom: 92px;
   right: 24px;
   width: 380px;
-  max-height: 600px;
+  max-height: 580px;
   border-radius: 16px;
   z-index: 9998;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg-secondary, #141414);
-  border: 1px solid var(--border-subtle, rgba(255,255,255,0.1));
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  background: var(--surface, #15251D);
+  border: 1px solid var(--line, #233529);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
   transform-origin: bottom right;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
 }
 .ask-sri-panel[aria-hidden="true"] {
   transform: scale(0.85) translateY(20px);
@@ -159,7 +159,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--border-subtle, rgba(255,255,255,0.1)) transparent;
   -webkit-overflow-scrolling: touch;
@@ -193,8 +192,8 @@
   font-family: inherit;
 }
 .message--user .message-bubble {
-  background: var(--accent, #3dffc0);
-  color: var(--bg-primary, #0d0d0d);
+  background: var(--accent, #FF7F50);
+  color: var(--accent-contrast, #0B1410);
   border-radius: 14px 14px 2px 14px;
 }
 .message--sri .message-bubble {
@@ -212,7 +211,7 @@
 /* Streaming cursor */
 .message--streaming .message-bubble::after {
   content: '▊';
-  color: var(--accent, #3dffc0);
+  color: var(--accent, #FF7F50);
   animation: cursorBlink 0.7s steps(1) infinite;
   font-size: 12px;
 }
@@ -243,9 +242,9 @@
   align-items: center;
 }
 .chip:hover {
-  background: var(--accent-dim, rgba(61,255,192,0.1));
-  color: var(--accent, #3dffc0);
-  border-color: var(--accent, #3dffc0);
+  background: var(--accent-dim, rgba(255,127,80,0.14));
+  color: var(--accent-ink, #FF9A75);
+  border-color: var(--accent, #FF7F50);
 }
 
 /* ── Thinking Indicator ── */
@@ -263,7 +262,7 @@
 .thinking-dot {
   width: 6px; height: 6px;
   border-radius: 50%;
-  background: var(--accent, #3dffc0);
+  background: var(--accent, #FF7F50);
   animation: thinkingBounce 1.2s ease-in-out infinite;
 }
 .thinking-dot:nth-child(2) { animation-delay: 0.15s; }
@@ -296,13 +295,13 @@
   transition: border-color 0.15s;
 }
 .ask-sri-input::placeholder { color: var(--text-dim, #444); }
-.ask-sri-input:focus { border-color: var(--accent, #3dffc0); }
+.ask-sri-input:focus { border-color: var(--accent, #FF7F50); }
 .send-button {
   width: 36px; height: 36px;
   border-radius: 50%;
   border: none;
-  background: var(--accent, #3dffc0);
-  color: var(--bg-primary, #0d0d0d);
+  background: var(--accent, #FF7F50);
+  color: var(--accent-contrast, #0B1410);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -332,12 +331,12 @@
   padding: 14px 16px;
   border-radius: 14px;
   z-index: 9999;
-  background: var(--bg-secondary, #141414);
-  color: var(--text-primary, #e0e0e0);
-  border: 1px solid var(--accent, #3dffc0);
+  background: var(--surface, #15251D);
+  color: var(--ink, #F3EADB);
+  border: 1px solid var(--accent, #FF7F50);
   font-size: 13px;
   line-height: 1.5;
-  animation: popupSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation: popupSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   font-family: inherit;
   cursor: pointer;
 }
@@ -347,12 +346,12 @@
   bottom: -8px; right: 27px;
   border-left: 7px solid transparent;
   border-right: 7px solid transparent;
-  border-top: 8px solid var(--accent, #3dffc0);
+  border-top: 8px solid var(--accent, #FF7F50);
 }
 .popup-title {
   font-weight: 600;
   margin-bottom: 4px;
-  color: var(--accent, #3dffc0);
+  color: var(--accent-ink, #FF9A75);
 }
 .popup-close {
   position: absolute;

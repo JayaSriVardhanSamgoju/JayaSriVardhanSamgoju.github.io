@@ -1,0 +1,177 @@
+/* ==========================================================================
+   Signal & Paper — Design Tokens
+   Dark = control-room forest-black; Light = warm cream paper notebook.
+   Switched via data-theme on <html> before first paint.
+   ========================================================================== */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0B1410;
+  --bg-elev: #101C16;
+  --surface: #15251D;
+  --surface-hover: #1B2E24;
+  --ink: #F3EADB;
+  --ink-2: #A3B2A8;
+  --line: #233529;
+  --line-strong: #324B3B;
+  --forest: #2D493B;
+  --accent: #FF7F50;
+  --accent-ink: #FF9A75;
+  --accent-soft: rgba(255, 127, 80, 0.14);
+  --accent-contrast: #0B1410;
+  --sage: #7E9A84;
+  --panel: #0F1B15;
+  --panel-ink: #F3EADB;
+  --panel-ink-2: #A3B2A8;
+  --panel-line: #233529;
+  --danger: #FF8A75;
+  --ok: #7EC89B;
+  --guide-line: rgba(243, 234, 219, 0.055);
+  --dock-bg: rgba(21, 37, 29, 0.86);
+  --grain-opacity: 0.055;
+  --hero-gradient:
+    radial-gradient(55% 55% at 82% 0%, rgb(255 127 80 / 0.18), transparent 60%),
+    radial-gradient(75% 75% at 0% 100%, #2D493B, transparent 65%),
+    var(--bg);
+  --ambient-gradient:
+    radial-gradient(58% 42% at 84% 6%, rgb(255 127 80 / 0.16), transparent 62%),
+    radial-gradient(65% 48% at 6% 32%, rgb(45 73 59 / 0.42), transparent 65%),
+    radial-gradient(55% 45% at 88% 72%, rgb(45 73 59 / 0.34), transparent 66%),
+    radial-gradient(60% 42% at 18% 96%, rgb(11 20 16 / 0.9), transparent 70%);
+
+  /* Legacy aliases for Ask Sri & shared CSS compatibility */
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg-elev);
+  --bg-surface: var(--surface);
+  --bg-surface-2: var(--surface-hover);
+  --text-primary: var(--ink);
+  --text-muted: var(--ink-2);
+  --text-dim: var(--ink-2);
+  --border-subtle: var(--line);
+  --border-accent: rgba(255, 127, 80, 0.45);
+  --accent-dim: var(--accent-soft);
+  --accent-glow: rgba(255, 127, 80, 0.25);
+
+  /* Syntax highlighting (dark panel) */
+  --tok-kw: #FF9A75;
+  --tok-str: #B5CBB2;
+  --tok-cmt: #7E9A84;
+  --tok-fn: #F3EADB;
+  --tok-num: #E2BE8A;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #F3EADB;
+  --bg-elev: #F9F4EA;
+  --surface: #ECE1CD;
+  --surface-hover: #E5D7BE;
+  --ink: #14201A;
+  --ink-2: #4F5E54;
+  --line: #D6C9B0;
+  --line-strong: #C1B092;
+  --forest: #2D493B;
+  --accent: #FF7F50;       /* fills, swashes, trace line, large text only */
+  --accent-ink: #A83B15;   /* small coral text on cream/surface (>= 5.0:1 AA) */
+  --accent-soft: rgba(255, 127, 80, 0.16);
+  --accent-contrast: #14201A;
+  --sage: #6E876B;
+  --panel: #0F1B15;        /* technical panels stay dark in light mode */
+  --panel-ink: #F3EADB;
+  --panel-ink-2: #A3B2A8;
+  --panel-line: #233529;
+  --danger: #A62D1B;
+  --ok: #26593B;
+  --guide-line: rgba(20, 32, 26, 0.055);
+  --dock-bg: rgba(249, 244, 234, 0.86);
+  --grain-opacity: 0.045;
+  --hero-gradient:
+    radial-gradient(60% 55% at 88% 8%, rgb(255 127 80 / 0.22), transparent 62%),
+    radial-gradient(55% 60% at 8% 95%, rgb(45 73 59 / 0.16), transparent 62%),
+    var(--bg);
+  --ambient-gradient:
+    radial-gradient(60% 42% at 88% 8%, rgb(255 127 80 / 0.2), transparent 62%),
+    radial-gradient(58% 48% at 6% 36%, rgb(45 73 59 / 0.13), transparent 64%),
+    radial-gradient(56% 44% at 86% 74%, rgb(168 187 160 / 0.24), transparent 65%),
+    radial-gradient(60% 40% at 15% 96%, rgb(45 73 59 / 0.12), transparent 68%);
+
+  /* Legacy aliases */
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg-elev);
+  --bg-surface: var(--surface);
+  --bg-surface-2: var(--surface-hover);
+  --text-primary: var(--ink);
+  --text-muted: var(--ink-2);
+  --text-dim: var(--ink-2);
+  --border-subtle: var(--line);
+  --border-accent: rgba(168, 59, 21, 0.4);
+  --accent-dim: var(--accent-soft);
+  --accent-glow: rgba(255, 127, 80, 0.22);
+
+  /* Syntax highlighting stays crisp on dark --panel */
+  --tok-kw: #FF9A75;
+  --tok-str: #B5CBB2;
+  --tok-cmt: #7E9A84;
+  --tok-fn: #F3EADB;
+  --tok-num: #E2BE8A;
+}
+
+:root {
+  /* Typography */
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Back-compat aliases used across legacy components */
+  --font-heading: var(--font-display);
+  --font-body: var(--font-sans);
+
+  /* Layout */
+  --container-max: 1240px;
+  --gutter: clamp(20px, 4vw, 64px);
+  --section-py: clamp(72px, 11vw, 168px);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* 8px spacing scale helpers */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-10: 80px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-press: 180ms;
+  --dur-hover: 340ms;
+  --dur-reveal: 700ms;
+  --dur-hero: 1000ms;
+}
+
+/* View Transitions circular reveal fallback crossfade */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease, fill 250ms ease, stroke 250ms ease !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}

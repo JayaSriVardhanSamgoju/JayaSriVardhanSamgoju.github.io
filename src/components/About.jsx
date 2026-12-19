@@ -1,36 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { aboutContent } from '../data/portfolioData';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { ArrowRight, FileText } from 'lucide-react';
+import { aboutContent, personalInfo } from '../data/portfolioData';
+import Reveal from './Reveal';
+import ScrollWords from './ScrollWords';
+import MagneticButton from './MagneticButton';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 0.2 },
-  },
-};
+const OUT_EXPO = [0.16, 1, 0.3, 1];
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
-
-/* Animated themed visual that replaces the 3D canvas */
 const ThemedVisual = () => {
-  const techWords = [
-    'Machine Learning', 'Deep Learning', 'NLP', 'Python',
-    'TensorFlow', 'FAISS', 'RAG', 'LLMs', 'CNNs', 'LSTMs',
-    'FastAPI', 'Kafka', 'MLflow', 'OpenCV', 'Transformers',
-    'Neural Networks', 'Data Science', 'System Design',
-  ];
+  const ref = useRef(null);
+  const inView = useInView(ref, { amount: 0.1 });
+  const prefersReduced = useReducedMotion();
+  const [tabVisible, setTabVisible] = useState(true);
+
+  useEffect(() => {
+    const onVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const isRunning = inView && tabVisible && !prefersReduced;
 
   return (
-    <div className="about-themed-visual" style={{ marginBottom: '40px' }}>
-      {/* Orbiting rings */}
+    <div
+      ref={ref}
+      className={`about-themed-visual ${isRunning ? 'is-running' : 'is-paused'}`}
+      aria-hidden="true"
+    >
       <div className="about-orbit-container">
         <div className="about-orbit about-orbit-1">
           <div className="about-orbit-dot" />
@@ -42,32 +39,28 @@ const ThemedVisual = () => {
           <div className="about-orbit-dot" />
         </div>
 
-        {/* Center icon */}
         <div className="about-center-icon">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
         </div>
       </div>
 
-      {/* Floating tech words */}
       <div className="about-floating-words">
-        {techWords.map((word, i) => (
+        {aboutContent.orbitWords.map((word, i) => (
           <motion.span
-            key={i}
+            key={word}
             className="about-float-word"
-            animate={{
-              y: [0, -8, 0],
-              opacity: [0.3, 0.8, 0.3],
-            }}
+            animate={
+              isRunning
+                ? { y: [0, -6, 0], opacity: [0.35, 0.85, 0.35] }
+                : { y: 0, opacity: 0.45 }
+            }
             transition={{
-              duration: 3 + (i % 3),
-              repeat: Infinity,
-              delay: i * 0.3,
+              duration: 3.4 + (i % 3) * 0.8,
+              repeat: isRunning ? Infinity : 0,
+              delay: i * 0.22,
               ease: 'easeInOut',
-            }}
-            style={{
-              animationDelay: `${i * 0.15}s`,
             }}
           >
             {word}
@@ -78,184 +71,122 @@ const ThemedVisual = () => {
   );
 };
 
-/* macOS-style Code Window */
 const CodeSnippet = () => {
-  const codeString = `from langgraph.graph import StateGraph
-from typing import TypedDict, Annotated
+  const { filename, code, caption } = aboutContent.codeSnippet;
 
-class AgentState(TypedDict):
-    messages: Annotated[list, add_messages]
-    context: str
-
-def retrieve_docs(state: AgentState):
-    """Hybrid search via FAISS + BM25"""
-    return {"context": vector_db.similarity_search(state["messages"][-1])}
-
-def llm_synthesize(state: AgentState):
-    """Generate grounded response with citations"""
-    response = llm.invoke(state["messages"])
-    return {"messages": [response]}
-
-workflow = StateGraph(AgentState)
-workflow.add_node("retrieve", retrieve_docs)
-workflow.add_node("synthesize", llm_synthesize)
-workflow.add_edge("retrieve", "synthesize")
-workflow.set_entry_point("retrieve")
-app = workflow.compile()`;
+  const renderLine = (line) => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('#') || trimmed.startsWith('"""')) {
+      return <span className="tok-cmt">{line}</span>;
+    }
+    // Lightweight keyword + string highlight without external highlighter deps
+    const parts = line.split(/(\b(?:from|import|class|def|return)\b|"[^"]*")/g);
+    return parts.map((part, idx) => {
+      if (/^(from|import|class|def|return)$/.test(part)) {
+        return <span key={idx} className="tok-kw">{part}</span>;
+      }
+      if (/^".*"$/.test(part)) {
+        return <span key={idx} className="tok-str">{part}</span>;
+      }
+      return <React.Fragment key={idx}>{part}</React.Fragment>;
+    });
+  };
 
   return (
-    <div className="about-code-window">
+    <figure className="about-code-window">
       <div className="code-window-header">
-        <div className="mac-buttons">
-          <span className="mac-btn close"></span>
-          <span className="mac-btn minimize"></span>
-          <span className="mac-btn maximize"></span>
-        </div>
-        <div className="code-window-title">agentic_rag.py</div>
+        <span className="code-window-dot" aria-hidden="true" />
+        <span className="code-window-title">{filename}</span>
+        <span className="code-window-lang">Python · LangGraph</span>
       </div>
-      <div className="code-window-body">
+      <div className="code-window-body" data-lenis-prevent>
         <pre>
           <code>
-            {codeString.split('\n').map((line, i) => {
-              // Basic syntax highlighting simulation
-              let className = "code-line";
-              if (line.startsWith('from') || line.startsWith('import') || line.includes('def ') || line.includes('class ')) className += " keyword";
-              if (line.includes('"""') || line.includes('# ')) className += " comment";
-              if (line.includes('"')) className += " string";
-              
-              return (
-                <div key={i} className={className}>
-                  <span className="line-number">{i + 1}</span>
-                  {line}
-                </div>
-              );
-            })}
+            {code.split('\n').map((line, i) => (
+              <div key={i} className="code-line">
+                <span className="line-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span className="line-code">{renderLine(line) || '\u00A0'}</span>
+              </div>
+            ))}
           </code>
         </pre>
       </div>
-    </div>
+      {caption && <figcaption className="code-window-caption">{caption}</figcaption>}
+    </figure>
   );
 };
 
 const About = ({ onNavigate }) => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth <= 768);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
+  const prefersReduced = useReducedMotion();
+  const titleParts = aboutContent.heading.split(' ');
 
   return (
-    <section className="section-container" id="about">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-      >
-        <motion.p className="section-label" variants={itemVariants}>
-          01 — Professional Overview
-        </motion.p>
-        <motion.h2 className="section-title" variants={itemVariants}>
-          {aboutContent.heading}
-        </motion.h2>
-
-        {isMobile ? (
-          /* ===== MOBILE ORDER: Animation → About Text → Code ===== */
-          <div className="about-content about-content-mobile">
-            {/* 1. Animation first */}
-            <motion.div 
-              className="about-visual-wrapper" 
-              variants={itemVariants}
-            >
-              <ThemedVisual />
-            </motion.div>
-
-            {/* 2. About text */}
-            <motion.div className="about-text" variants={itemVariants}>
-              {aboutContent.paragraphs.map((para, index) => (
-                <p key={index}>{para}</p>
-              ))}
-              <div style={{ display: 'flex', gap: '16px', marginTop: '24px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <motion.button 
-                  onClick={() => onNavigate('projects')} 
-                  className="hero-cta" 
-                  style={{ padding: '12px 24px', fontSize: '13px', border: '1px solid var(--accent)', cursor: 'pointer', background: 'transparent' }}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  View Projects
-                </motion.button>
-                <a 
-                  href="/resume.pdf" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="hero-cta" 
-                  style={{ padding: '12px 24px', fontSize: '13px', background: 'var(--accent-dim)' }}
-                >
-                  Download Resume
-                </a>
-              </div>
-            </motion.div>
-
-            {/* 3. Code window last */}
-            <motion.div 
-              className="code-visual-wrapper" 
-              style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '20px' }}
-              variants={itemVariants}
-            >
-              <CodeSnippet />
-            </motion.div>
+    <section className="sp-section" id="about" aria-labelledby="about-heading">
+      <div className="sp-container">
+        <header className="sp-section-header">
+          <div className="sp-section-meta">
+            <span className="sp-section-index">({aboutContent.index})</span>
+            <span className="sp-section-label">{aboutContent.label}</span>
           </div>
-        ) : (
-          /* ===== DESKTOP: Original two-column layout ===== */
-          <div className="about-content">
-            <motion.div className="about-text" variants={itemVariants}>
-              {aboutContent.paragraphs.map((para, index) => (
-                <p key={index}>{para}</p>
-              ))}
-              <div style={{ display: 'flex', gap: '16px', marginTop: '24px', flexWrap: 'wrap' }}>
-                <motion.button 
-                  onClick={() => onNavigate('projects')} 
-                  className="hero-cta" 
-                  style={{ padding: '12px 24px', fontSize: '13px', border: '1px solid var(--accent)', cursor: 'pointer', background: 'transparent' }}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  View Projects
-                </motion.button>
-                <a 
-                  href="/resume.pdf" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="hero-cta" 
-                  style={{ padding: '12px 24px', fontSize: '13px', background: 'var(--accent-dim)' }}
-                >
-                  Download Resume
-                </a>
-              </div>
-            </motion.div>
+          <motion.div
+            className="sp-trace-divider"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: prefersReduced ? 0 : 0.8, ease: OUT_EXPO }}
+            aria-hidden="true"
+          />
+          <h2 id="about-heading" className="sp-section-title">
+            {titleParts.map((w, i) => (
+              <React.Fragment key={i}>
+                {w === aboutContent.italicWord ? <em>{w}</em> : w}
+                {i < titleParts.length - 1 ? ' ' : ''}
+              </React.Fragment>
+            ))}
+          </h2>
+        </header>
 
-            <div style={{ display: 'flex', flexDirection: 'column', width: '100%', alignItems: 'center' }}>
-              <motion.div 
-                className="about-visual-wrapper" 
-                variants={itemVariants}
-              >
-                <ThemedVisual />
-              </motion.div>
-              <motion.div 
-                className="code-visual-wrapper" 
-                style={{ width: '100%', display: 'flex', justifyContent: 'center', marginTop: '20px' }}
-                variants={itemVariants}
-              >
-                <CodeSnippet />
-              </motion.div>
+        <div className="about-grid">
+          <div className="about-copy-col">
+            <div className="about-paragraphs">
+              {aboutContent.paragraphs.map((para, index) => (
+                <ScrollWords key={index} text={para} className="about-paragraph" />
+              ))}
             </div>
+
+            <Reveal delay={0.12} className="about-actions">
+              <MagneticButton strength={8}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('projects')}
+                  className="btn-primary"
+                >
+                  <span>{personalInfo.ctaPrimary}</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              </MagneticButton>
+              <a
+                href={personalInfo.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                <FileText size={15} aria-hidden="true" />
+                <span>{personalInfo.ctaSecondary}</span>
+              </a>
+            </Reveal>
           </div>
-        )}
-      </motion.div>
+
+          <div className="about-visual-col">
+            <Reveal delay={0.08}>
+              <ThemedVisual />
+            </Reveal>
+            <Reveal delay={0.16}>
+              <CodeSnippet />
+            </Reveal>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };

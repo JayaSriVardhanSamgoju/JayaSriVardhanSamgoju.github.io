@@ -1,138 +1,94 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Award } from 'lucide-react';
-import { certificationsData } from '../data/portfolioData';
+import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Award, ArrowUpRight } from 'lucide-react';
+import { certificationsContent, certificationsData } from '../data/portfolioData';
+import ClipImage from './ClipImage';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.25, delayChildren: 0.2 },
-  },
-};
+const OUT_EXPO = [0.16, 1, 0.3, 1];
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
-
-/* Slide from left for even, right for odd */
-const slideFromLeft = {
-  hidden: { opacity: 0, x: -100 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
-
-const slideFromRight = {
-  hidden: { opacity: 0, x: 100 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
-
-const CertCard = ({ cert, index, isMobile }) => {
+const CertRow = ({ cert, index }) => {
   const isEven = index % 2 === 0;
-  const cardVariant = isMobile ? itemVariants : (isEven ? slideFromLeft : slideFromRight);
-
-  const imageSection = (
-    <div className="cert-image-wrapper">
-      <img
-        src={cert.image}
-        alt={cert.title}
-        className="cert-image"
-        loading="lazy"
-      />
-    </div>
-  );
-
-  const contentSection = (
-    <div className="cert-content">
-      <div className="cert-issuer-badge">
-        <Award size={14} />
-        <span>{cert.issuer}</span>
-      </div>
-      <h3 className="cert-title">{cert.title}</h3>
-      <p className="cert-description">{cert.description}</p>
-    </div>
-  );
-
-  if (isMobile) {
-    return (
-      <div className="cert-card-borderless">
-        {imageSection}
-        {contentSection}
-      </div>
-    );
-  }
+  const prefersReduced = useReducedMotion();
 
   return (
-    <motion.div
-      className="cert-card-borderless"
-      variants={cardVariant}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.05 }}
+    <motion.article
+      className={`cert-row ${isEven ? 'cert-row--even' : 'cert-row--odd'}`}
+      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: isEven ? -28 : 28, y: 16 }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -8% 0px' }}
+      transition={{ duration: prefersReduced ? 0.25 : 0.68, ease: OUT_EXPO }}
     >
-      {isEven ? (
-        <>
-          {imageSection}
-          {contentSection}
-        </>
-      ) : (
-        <>
-          {contentSection}
-          {imageSection}
-        </>
-      )}
-    </motion.div>
+      <div className="cert-media">
+        <ClipImage duration={0.85} className="cert-clip">
+          <img
+            src={cert.image}
+            alt={`${cert.title} certificate`}
+            width="960"
+            height="640"
+            loading="lazy"
+            decoding="async"
+            className="cert-image"
+          />
+        </ClipImage>
+      </div>
+
+      <div className="cert-body">
+        <div className="cert-meta">
+          <span className="cert-idx">{String(index + 1).padStart(2, '0')}</span>
+          <span className="cert-issuer">
+            <Award size={13} aria-hidden="true" />
+            <span>{cert.issuer}</span>
+          </span>
+        </div>
+        <h3 className="cert-title">{cert.title}</h3>
+        <p className="cert-desc">{cert.description}</p>
+        <div className="cert-foot" aria-hidden="true">
+          <span className="cert-arrow-wrap">
+            <span>Verified</span>
+            <ArrowUpRight size={14} className="cert-arrow" />
+          </span>
+        </div>
+      </div>
+    </motion.article>
   );
 };
 
 const Certifications = () => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const prefersReduced = useReducedMotion();
+  const titleParts = certificationsContent.heading.split(' ');
 
   return (
-    <section className="section-container" id="certifications">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-      >
-        <motion.p className="section-label" variants={itemVariants}>
-          04 — Credentials
-        </motion.p>
-        <motion.h2 className="section-title" variants={itemVariants}>
-          Industry Certifications
-        </motion.h2>
+    <section className="sp-section" id="certifications" aria-labelledby="certifications-heading">
+      <div className="sp-container">
+        <header className="sp-section-header">
+          <div className="sp-section-meta">
+            <span className="sp-section-index">({certificationsContent.index})</span>
+            <span className="sp-section-label">{certificationsContent.label}</span>
+          </div>
+          <motion.div
+            className="sp-trace-divider"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: prefersReduced ? 0 : 0.8, ease: OUT_EXPO }}
+            aria-hidden="true"
+          />
+          <h2 id="certifications-heading" className="sp-section-title">
+            {titleParts.map((w, i) => (
+              <React.Fragment key={i}>
+                {w === certificationsContent.italicWord ? <em>{w}</em> : w}
+                {i < titleParts.length - 1 ? ' ' : ''}
+              </React.Fragment>
+            ))}
+          </h2>
+        </header>
 
-        <div className="certifications-stack">
-          {certificationsData.map((cert, index) => (
-            <CertCard
-              key={cert.id}
-              cert={cert}
-              index={index}
-              isMobile={isMobile}
-            />
+        <div className="cert-ledger">
+          {certificationsData.map((cert, i) => (
+            <CertRow key={cert.id} cert={cert} index={i} />
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

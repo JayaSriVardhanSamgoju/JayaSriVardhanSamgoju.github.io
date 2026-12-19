@@ -1,6 +1,15 @@
-import React, { useState, useCallback, useEffect, Suspense, lazy } from 'react';
-import './index.css';
+import React, { useState, useCallback, useEffect, useRef, Suspense, lazy } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { useLenis } from 'lenis/react';
+import { Navigation } from 'lucide-react';
+import { personalInfo } from './data/portfolioData';
 
+import SmoothScroll from './components/SmoothScroll';
+import AmbientBackground from './components/AmbientBackground';
+import GrainOverlay from './components/GrainOverlay';
+import ScrollProgress from './components/ScrollProgress';
+import Preloader from './components/Preloader';
+import ScreenSplit from './components/ScreenSplit';
 import Hero from './components/Hero';
 import Navbar from './components/Navbar';
 
@@ -13,51 +22,177 @@ const Contact = lazy(() => import('./components/Contact'));
 const Footer = lazy(() => import('./components/Footer'));
 const Chatbot = lazy(() => import('./components/Chatbot'));
 
-function App() {
-  const [activeSection, setActiveSection] = useState('hero');
-  const [showDeferred, setShowDeferred] = useState(false);
+/*
+  Phase flow (preserved):
+  PRELOADER → SCREEN_SPLIT → HERO (Lenis stopped, navbar center) → SCROLLABLE (Lenis started, navbar left)
+  Home click → scrollTo(0, immediate) → Lenis stopped → SCREEN_SPLIT → HERO
+*/
 
-  // Defer below-the-fold chunks slightly until after initial paint so Hero LCP/FCP stay instant
+const OUT_EXPO = [0.16, 1, 0.3, 1];
+const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+function App() {
+  const [scrollEnabled, setScrollEnabled] = useState(false);
+
+  return (
+    <SmoothScroll enabled={scrollEnabled}>
+      <PhaseAwareApp onScrollEnabledChange={setScrollEnabled} />
+    </SmoothScroll>
+  );
+}
+
+function PhaseAwareApp({ onScrollEnabledChange }) {
+  const lenis = useLenis();
+  const prefersReduced = useReducedMotion();
+  const [phase, setPhase] = useState('PRELOADER');
+  const [activeSection, setActiveSection] = useState('home');
+  const [navPosition, setNavPosition] = useState('center');
+  const [navVisible, setNavVisible] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const pendingScrollRef = useRef(null);
+  const hintTimerRef = useRef(null);
+
   useEffect(() => {
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(() => setShowDeferred(true), { timeout: 300 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = setTimeout(() => setShowDeferred(true), 100);
-    return () => clearTimeout(timer);
+    onScrollEnabledChange(phase === 'SCROLLABLE');
+  }, [phase, onScrollEnabledChange]);
+
+  const flashHint = useCallback((duration = 3200) => {
+    setShowHint(true);
+    if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = setTimeout(() => setShowHint(false), duration);
   }, []);
 
-  // Navigation handler (smooth scroll across unified page)
-  const handleNavigate = useCallback((sectionId) => {
-    const targetId = sectionId === 'home' ? 'hero' : sectionId;
-    setActiveSection(targetId);
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+    };
+  }, []);
 
-    const scrollTarget = () => {
+  useEffect(() => {
+    if (phase === 'SCROLLABLE') {
+      document.documentElement.classList.remove('is-scroll-locked');
+      document.body.classList.remove('is-scroll-locked');
+    } else {
+      document.documentElement.classList.add('is-scroll-locked');
+      document.body.classList.add('is-scroll-locked');
+    }
+    return () => {
+      document.documentElement.classList.remove('is-scroll-locked');
+      document.body.classList.remove('is-scroll-locked');
+    };
+  }, [phase]);
+
+  const handlePreloaderDone = useCallback(() => {
+    setPhase('SCREEN_SPLIT');
+  }, []);
+
+  const handleSplitDone = useCallback(() => {
+    setPhase('HERO');
+    setActiveSection('home');
+    setNavPosition('center');
+    window.setTimeout(() => setNavVisible(true), prefersReduced ? 80 : 320);
+    flashHint(3400);
+  }, [flashHint, prefersReduced]);
+
+  const scrollToElement = useCallback(
+    (sectionId, immediate = false) => {
+      const target = sectionId === 'top' ? 0 : document.getElementById(sectionId);
+      if (target === null && sectionId !== 'top') return false;
+
+      if (lenis) {
+        if (immediate || prefersReduced) {
+          lenis.scrollTo(target, { immediate: true, offset: sectionId === 'top' ? 0 : -24 });
+        } else {
+          lenis.scrollTo(target, {
+            offset: sectionId === 'top' ? 0 : -24,
+            duration: 1.4,
+            easing: easeOutExpo,
+          });
+        }
+      } else if (sectionId === 'top') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (target) {
+        target.scrollIntoView({ behavior: prefersReduced || immediate ? 'auto' : 'smooth' });
+      }
+      return true;
+    },
+    [lenis, prefersReduced]
+  );
+
+  useEffect(() => {
+    if (phase !== 'SCROLLABLE' || !pendingScrollRef.current) return;
+    const targetId = pendingScrollRef.current;
+
+    let attempts = 0;
+    let rafId = null;
+    const tryScroll = () => {
+      attempts += 1;
       const el = document.getElementById(targetId);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        if (lenis) lenis.start();
+        scrollToElement(targetId, false);
+        pendingScrollRef.current = null;
+        return;
+      }
+      if (attempts < 45) {
+        rafId = requestAnimationFrame(tryScroll);
+      } else {
+        pendingScrollRef.current = null;
       }
     };
 
-    if (!showDeferred && targetId !== 'hero') {
-      setShowDeferred(true);
-      setTimeout(scrollTarget, 120);
-      return;
-    }
+    rafId = requestAnimationFrame(tryScroll);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [phase, lenis, scrollToElement]);
 
-    scrollTarget();
-  }, [showDeferred]);
+  const handleNavigate = useCallback(
+    (sectionId) => {
+      if (sectionId === 'top') {
+        if (phase === 'SCROLLABLE') scrollToElement('top', false);
+        return;
+      }
 
-  // Primary Hero CTA -> Explore Featured Projects
+      if (sectionId === 'home') {
+        if (lenis) {
+          lenis.scrollTo(0, { immediate: true });
+          lenis.stop();
+        } else {
+          window.scrollTo(0, 0);
+        }
+        pendingScrollRef.current = null;
+        setNavVisible(false);
+        setShowHint(false);
+        setActiveSection('home');
+        setPhase('SCREEN_SPLIT');
+        return;
+      }
+
+      if (phase === 'HERO') {
+        pendingScrollRef.current = sectionId;
+        setNavPosition('left');
+        setActiveSection(sectionId);
+        setPhase('SCROLLABLE');
+        return;
+      }
+
+      if (phase === 'SCROLLABLE') {
+        setActiveSection(sectionId);
+        scrollToElement(sectionId, false);
+      }
+    },
+    [phase, lenis, scrollToElement]
+  );
+
   const handleViewWork = useCallback(() => {
     handleNavigate('projects');
   }, [handleNavigate]);
 
-  // Track active section on scroll
   useEffect(() => {
-    if (!showDeferred) return;
+    if (phase !== 'SCROLLABLE') return;
 
-    const sectionIds = ['hero', 'about', 'projects', 'education', 'skills', 'certifications', 'contact'];
+    const sectionIds = ['about', 'projects', 'education', 'skills', 'certifications', 'contact'];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -66,50 +201,114 @@ function App() {
           }
         });
       },
-      { rootMargin: '-40% 0px -40% 0px' }
+      { rootMargin: '-38% 0px -42% 0px' }
     );
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    const observeAll = () => {
+      sectionIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    };
 
-    return () => observer.disconnect();
-  }, [showDeferred]);
+    observeAll();
+    const timer = window.setTimeout(observeAll, 600);
+
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'HERO') return;
+    const handleAttempt = () => flashHint(2600);
+    window.addEventListener('wheel', handleAttempt, { passive: true });
+    window.addEventListener('touchmove', handleAttempt, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', handleAttempt);
+      window.removeEventListener('touchmove', handleAttempt);
+    };
+  }, [phase, flashHint]);
 
   return (
-    <div className="App">
+    <div className={`App phase-${phase.toLowerCase()}`}>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      <AmbientBackground />
+      <GrainOverlay />
+      <ScrollProgress visible={phase === 'SCROLLABLE'} />
+
+      {phase === 'PRELOADER' && <Preloader onComplete={handlePreloaderDone} />}
+      {phase === 'SCREEN_SPLIT' && <ScreenSplit onComplete={handleSplitDone} />}
+
+      {(phase === 'HERO' || phase === 'SCREEN_SPLIT') && (
+        <main id="main-content" className="hero-stage">
+          <Hero onViewWork={handleViewWork} ready={phase === 'HERO'} />
+        </main>
+      )}
+
+      <AnimatePresence mode="wait">
+        {phase === 'SCROLLABLE' && (
+          <motion.div
+            key="scrollable-shell"
+            className="scrollable-shell"
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReduced ? 0.2 : 0.5, ease: OUT_EXPO }}
+          >
+            <main id="main-content" className="scrollable-page curtain-main">
+              <Suspense fallback={null}>
+                <About onNavigate={handleNavigate} />
+                <Projects />
+                <Education />
+                <div id="skills">
+                  <SkillsSection />
+                </div>
+                <Certifications />
+                <Contact />
+              </Suspense>
+            </main>
+            <Suspense fallback={null}>
+              <Footer onBackToTop={() => handleNavigate('top')} />
+            </Suspense>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <Navbar
-        visible={true}
-        position="left"
-        activeSection={activeSection === 'hero' ? 'home' : activeSection}
+        visible={navVisible}
+        position={navPosition}
+        activeSection={activeSection}
         onNavigate={handleNavigate}
-        isHero={activeSection === 'hero'}
+        isHero={phase === 'HERO'}
       />
 
-      <main id="main-content" className="scrollable-page">
-        <Hero onViewWork={handleViewWork} />
-
-        {showDeferred && (
-          <Suspense fallback={null}>
-            <About onNavigate={handleNavigate} />
-            <Projects />
-            <Education />
-            <div id="skills">
-              <SkillsSection />
-            </div>
-            <Certifications />
-            <Contact />
-          </Suspense>
-        )}
-      </main>
-
-      {showDeferred && (
+      {(phase === 'HERO' || phase === 'SCROLLABLE') && (
         <Suspense fallback={null}>
-          <Footer />
-          <Chatbot onNavigate={handleNavigate} phase="SCROLLABLE" />
+          <Chatbot onNavigate={handleNavigate} phase={phase} />
         </Suspense>
       )}
+
+      <AnimatePresence>
+        {phase === 'HERO' && showHint && (
+          <motion.div
+            className="navbar-hint"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: OUT_EXPO }}
+          >
+            <Navigation size={14} aria-hidden="true" />
+            <span>{personalInfo.navHint}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

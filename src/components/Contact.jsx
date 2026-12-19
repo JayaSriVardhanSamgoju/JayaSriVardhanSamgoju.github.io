@@ -1,52 +1,38 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Mail, Send, AlertCircle, CheckCircle2, Loader2, MessageSquareText, FileText } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import { personalInfo } from '../data/portfolioData';
+import { contactContent, personalInfo } from '../data/portfolioData';
+import Reveal from './Reveal';
+import MagneticButton from './MagneticButton';
 
-/* Inline social SVGs */
-const GithubIcon = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
-    <path d="M9 18c-4.51 2-5-2-7-2"/>
+const OUT_EXPO = [0.16, 1, 0.3, 1];
+
+const GithubIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+    <path d="M9 18c-4.51 2-5-2-7-2" />
   </svg>
 );
 
-const LinkedinIcon = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
-    <rect width="4" height="12" x="2" y="9"/>
-    <circle cx="4" cy="4" r="2"/>
+const LinkedinIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect width="4" height="12" x="2" y="9" />
+    <circle cx="4" cy="4" r="2" />
   </svg>
 );
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.12, delayChildren: 0.2 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
-  },
-};
 
 const shakeVariants = {
-  shake: { x: [-10, 10, -10, 10, -5, 5, 0], transition: { duration: 0.4 } },
+  shake: { x: [-8, 8, -8, 8, -4, 4, 0], transition: { duration: 0.38 } },
   idle: { x: 0 },
 };
 
 const Contact = () => {
+  const prefersReduced = useReducedMotion();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle'); // idle, loading, success, error
+  const [status, setStatus] = useState('idle'); // idle | loading | success | error
   const [errorMsg, setErrorMsg] = useState('');
-  const [focusedField, setFocusedField] = useState(null);
 
   const MAX_CHARS = 500;
 
@@ -72,7 +58,7 @@ const Contact = () => {
     if (error) {
       setErrorMsg(error);
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 3000);
+      window.setTimeout(() => setStatus('idle'), 3000);
       return;
     }
 
@@ -97,7 +83,7 @@ const Contact = () => {
         window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
         setStatus('success');
         setFormData({ name: '', email: '', message: '' });
-        setTimeout(() => setStatus('idle'), 6000);
+        window.setTimeout(() => setStatus('idle'), 6000);
         return;
       }
 
@@ -106,7 +92,7 @@ const Contact = () => {
         templateId,
         {
           from_name: formData.name,
-          to_name: 'Jaya Sri Vardhan Samgoju',
+          to_name: personalInfo.name,
           from_email: formData.email,
           to_email: personalInfo.email,
           message: formData.message,
@@ -117,257 +103,214 @@ const Contact = () => {
 
       setStatus('success');
       setFormData({ name: '', email: '', message: '' });
-      setTimeout(() => setStatus('idle'), 6000);
+      window.setTimeout(() => setStatus('idle'), 6000);
     } catch (err) {
       console.error('EmailJS Error:', err);
       setErrorMsg(`Could not send via form. Please email directly at ${personalInfo.email}.`);
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 5000);
+      window.setTimeout(() => setStatus('idle'), 5000);
     }
   };
 
-  return (
-    <section className="section-container" id="contact" style={{ position: 'relative' }}>
-      <style>{`
-        .floating-label-group {
-          position: relative;
-          margin-bottom: 24px;
-        }
-        .floating-label {
-          position: absolute;
-          left: 16px;
-          top: 16px;
-          color: var(--text-dim);
-          pointer-events: none;
-          transition: 0.2s ease all;
-          font-family: var(--font-body);
-          font-size: 15px;
-        }
-        .contact-input:focus ~ .floating-label,
-        .contact-textarea:focus ~ .floating-label,
-        .contact-input:not(:placeholder-shown) ~ .floating-label,
-        .contact-textarea:not(:placeholder-shown) ~ .floating-label {
-          top: -10px;
-          left: 12px;
-          font-size: 12px;
-          color: var(--accent);
-          background: var(--bg-surface);
-          padding: 0 8px;
-        }
-        .social-icon-btn {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 50px;
-          height: 50px;
-          border-radius: 12px;
-          background: rgba(17, 17, 17, 0.6);
-          border: 1px solid var(--border-subtle);
-          color: var(--text-muted);
-          transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-          position: relative;
-        }
-        .social-icon-btn:hover {
-          color: var(--bg-primary);
-          background: var(--accent);
-          border-color: var(--accent);
-          box-shadow: 0 0 20px var(--accent-glow);
-          transform: translateY(-4px) scale(1.05);
-        }
-        .social-tooltip {
-          position: absolute;
-          bottom: -36px;
-          background: var(--bg-surface-2);
-          color: var(--text-primary);
-          padding: 6px 12px;
-          border-radius: 6px;
-          font-size: 12px;
-          font-family: var(--font-mono);
-          white-space: nowrap;
-          pointer-events: none;
-          opacity: 0;
-          transform: translateY(-10px);
-          transition: all 0.2s ease;
-          border: 1px solid var(--border-subtle);
-        }
-        .social-icon-btn:hover .social-tooltip {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      `}</style>
+  const titleParts = contactContent.heading.split(' ');
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.05 }}
-        style={{ position: 'relative', zIndex: 1 }}
-      >
-        <motion.p className="section-label" variants={itemVariants}>
-          05 — Collaboration
-        </motion.p>
-        <motion.h2 className="section-title" variants={itemVariants}>
-          Initiate Connect
-        </motion.h2>
+  return (
+    <section className="sp-section" id="contact" aria-labelledby="contact-heading">
+      <div className="sp-container">
+        <header className="sp-section-header">
+          <div className="sp-section-meta">
+            <span className="sp-section-index">({contactContent.index})</span>
+            <span className="sp-section-label">{contactContent.label}</span>
+          </div>
+          <motion.div
+            className="sp-trace-divider"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: prefersReduced ? 0 : 0.8, ease: OUT_EXPO }}
+            aria-hidden="true"
+          />
+          <h2 id="contact-heading" className="sp-section-title">
+            {titleParts.map((w, i) => (
+              <React.Fragment key={i}>
+                {w === contactContent.italicWord ? <em>{w}</em> : w}
+                {i < titleParts.length - 1 ? ' ' : ''}
+              </React.Fragment>
+            ))}
+          </h2>
+        </header>
 
         <div className="contact-layout">
-          {/* Left Column: Info & Socials */}
-          <motion.div className="contact-info" variants={itemVariants}>
-            <h3 style={{ fontSize: '28px', marginBottom: '20px' }}>Let's build something extraordinary</h3>
-            <p style={{ fontSize: '16px', maxWidth: '400px' }}>
-              Have feedback, ideas, or collaboration opportunities? Feel free to reach out — your suggestions help me grow. Whether it's a question about my ML pipelines or a discussion on system design, my inbox is always open!
-            </p>
+          <Reveal className="contact-info">
+            <h3 className="contact-subheading">{contactContent.subheading}</h3>
+            <p className="contact-desc">{contactContent.description}</p>
 
-            {/* Resume Button */}
-            <motion.a
-              href={personalInfo.resumePath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="resume-btn"
-              whileHover={{ scale: 1.03, boxShadow: '0 0 30px var(--accent-dim)' }}
-              whileTap={{ scale: 0.97 }}
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="contact-email-link animated-link"
             >
-              <FileText size={18} />
-              View My Resume
-            </motion.a>
+              <Mail size={16} aria-hidden="true" />
+              <span>{personalInfo.email}</span>
+            </a>
 
-            <div style={{ display: 'flex', gap: '16px', marginTop: '24px' }}>
-              <a href={`mailto:${personalInfo.email}`} className="social-icon-btn" aria-label="Email Jaya Sri Vardhan Samgoju">
-                <Mail size={22} aria-hidden="true" />
-                <span className="social-tooltip" aria-hidden="true">Email Me</span>
+            <div className="contact-actions">
+              <a
+                href={personalInfo.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+              >
+                <FileText size={15} aria-hidden="true" />
+                <span>View My Resume</span>
               </a>
-              <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="social-icon-btn" aria-label="Visit GitHub profile">
-                <GithubIcon size={22} />
-                <span className="social-tooltip" aria-hidden="true">Visit GitHub</span>
-              </a>
-              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon-btn" aria-label="Connect on LinkedIn">
-                <LinkedinIcon size={22} />
-                <span className="social-tooltip" aria-hidden="true">Connect on LinkedIn</span>
-              </a>
+
+              <div className="contact-socials" aria-label="Direct links">
+                <a
+                  href={`mailto:${personalInfo.email}`}
+                  className="hero-social-link"
+                  aria-label="Email Jaya Sri Vardhan Samgoju"
+                >
+                  <Mail size={18} aria-hidden="true" />
+                </a>
+                <a
+                  href={personalInfo.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-social-link"
+                  aria-label="GitHub profile"
+                >
+                  <GithubIcon />
+                </a>
+                <a
+                  href={personalInfo.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-social-link"
+                  aria-label="LinkedIn profile"
+                >
+                  <LinkedinIcon />
+                </a>
+              </div>
             </div>
-          </motion.div>
+          </Reveal>
 
-          {/* Right Column: Suggestion Box */}
-          <motion.div variants={itemVariants}>
+          <Reveal delay={0.1}>
             <motion.form
-              className="project-card"
-              style={{ padding: '40px', display: 'flex', flexDirection: 'column', position: 'relative' }}
+              className="contact-form-card sp-hairline-card"
               onSubmit={handleSubmit}
-              variants={status === 'error' ? shakeVariants : {}}
+              noValidate
+              variants={prefersReduced ? {} : shakeVariants}
               animate={status === 'error' ? 'shake' : 'idle'}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '30px' }}>
-                <MessageSquareText size={24} color="var(--accent)" />
-                <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '22px', color: 'var(--text-primary)' }}>
-                  Suggestion Box
-                </h3>
+              <div className="contact-form-head">
+                <MessageSquareText size={20} aria-hidden="true" className="contact-form-icon" />
+                <h3 className="contact-form-title">{contactContent.formTitle}</h3>
               </div>
 
-              <div className="floating-label-group">
+              <div className="sp-field">
                 <input
                   type="text"
                   name="name"
                   id="contact-name"
-                  className="contact-input"
+                  className="sp-input"
                   placeholder=" "
                   value={formData.name}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField('name')}
-                  onBlur={() => setFocusedField(null)}
-                  style={{ boxShadow: focusedField === 'name' ? '0 0 15px var(--accent-dim)' : 'none' }}
+                  autoComplete="name"
+                  required
                 />
-                <label htmlFor="contact-name" className="floating-label">Your Name</label>
+                <label htmlFor="contact-name" className="sp-label">Your Name</label>
+                <span className="sp-field-line" aria-hidden="true" />
               </div>
 
-              <div className="floating-label-group">
+              <div className="sp-field">
                 <input
                   type="email"
                   name="email"
                   id="contact-email"
-                  className="contact-input"
+                  className="sp-input"
                   placeholder=" "
                   value={formData.email}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField('email')}
-                  onBlur={() => setFocusedField(null)}
-                  style={{ boxShadow: focusedField === 'email' ? '0 0 15px var(--accent-dim)' : 'none' }}
+                  autoComplete="email"
+                  required
                 />
-                <label htmlFor="contact-email" className="floating-label">Your Email</label>
+                <label htmlFor="contact-email" className="sp-label">Your Email</label>
+                <span className="sp-field-line" aria-hidden="true" />
               </div>
 
-              <div className="floating-label-group" style={{ marginBottom: '8px' }}>
+              <div className="sp-field sp-field--textarea">
                 <textarea
                   name="message"
                   id="contact-message"
-                  className="contact-textarea"
+                  className="sp-input sp-textarea"
                   placeholder=" "
                   value={formData.message}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField('message')}
-                  onBlur={() => setFocusedField(null)}
-                  style={{ boxShadow: focusedField === 'message' ? '0 0 15px var(--accent-dim)' : 'none' }}
+                  rows={4}
+                  required
                 />
-                <label htmlFor="contact-message" className="floating-label">Message / Suggestion</label>
+                <label htmlFor="contact-message" className="sp-label">Message / Suggestion</label>
+                <span className="sp-field-line" aria-hidden="true" />
               </div>
-              
-              <div style={{ textAlign: 'right', fontSize: '12px', color: 'var(--text-dim)', marginBottom: '24px', fontFamily: 'var(--font-mono)' }}>
+
+              <div className="contact-counter" aria-live="polite">
                 {formData.message.length} / {MAX_CHARS}
               </div>
 
               <AnimatePresence mode="wait">
                 {status === 'error' && (
                   <motion.div
+                    key="err"
                     role="alert"
-                    initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    style={{ color: '#ff6b6b', fontSize: '14px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                    className="contact-status contact-status--error"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
                   >
-                    <AlertCircle size={16} aria-hidden="true" /> {errorMsg}
+                    <AlertCircle size={16} aria-hidden="true" />
+                    <span>{errorMsg}</span>
                   </motion.div>
                 )}
                 {status === 'success' && (
                   <motion.div
+                    key="ok"
                     role="status"
                     aria-live="polite"
-                    initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    style={{ color: 'var(--accent)', fontSize: '14px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                    className="contact-status contact-status--success"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
                   >
-                    <CheckCircle2 size={16} aria-hidden="true" /> Message prepared. You can also reach me directly at {personalInfo.email}.
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <span>Message prepared. Thank you for reaching out.</span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <motion.button
-                className="contact-submit"
-                type="submit"
-                disabled={status === 'loading'}
-                whileHover={{ scale: status === 'loading' ? 1 : 1.03 }}
-                whileTap={{ scale: status === 'loading' ? 1 : 0.97 }}
-                style={{ 
-                  opacity: status === 'loading' ? 0.7 : 1, 
-                  cursor: status === 'loading' ? 'not-allowed' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '10px',
-                  width: '100%'
-                }}
-              >
-                {status === 'loading' ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send size={18} />
-                    Send Message
-                  </>
-                )}
-              </motion.button>
+              <MagneticButton strength={6} className="contact-submit-wrap">
+                <button
+                  type="submit"
+                  className="btn-primary contact-submit-btn"
+                  disabled={status === 'loading'}
+                >
+                  {status === 'loading' ? (
+                    <>
+                      <Loader2 size={16} className="spin-icon" aria-hidden="true" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send size={16} aria-hidden="true" />
+                      <span>Send Message</span>
+                    </>
+                  )}
+                </button>
+              </MagneticButton>
             </motion.form>
-          </motion.div>
+          </Reveal>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 };

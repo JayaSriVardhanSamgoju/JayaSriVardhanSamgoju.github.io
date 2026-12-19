@@ -1,48 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#080808" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1410" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F3EADB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1410" />
+
+    <!-- Prevent flash of wrong theme before first paint -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sp-theme');
+          var theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]:not([media])');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#F3EADB' : '#0B1410');
+        } catch (e) {}
+      })();
+    </script>
+
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <link rel="shortcut icon" type="image/png" href="/favicon.png" />
-    
+
     <!-- Primary Meta Tags -->
-    <title>Jaya Sri Vardhan Samgoju | Machine Learning Engineer</title>
-    <meta name="title" content="Jaya Sri Vardhan Samgoju | Machine Learning Engineer" />
-    <meta name="description" content="Portfolio of Jaya Sri Vardhan Samgoju: Machine Learning Engineer, AI Engineer, NLP, Deep Learning, Data Science, and Software Engineering professional." />
-    <meta name="keywords" content="Jaya Sri Vardhan, Jaya Sri Vardhan Samgoju, Machine Learning Engineer, AI Engineer, NLP, Deep Learning, Data Science, Software Engineering, AI Developer, Python, Portfolio" />
+    <title>Jaya Sri Vardhan Samgoju — AI Engineer &amp; ML Systems</title>
+    <meta name="title" content="Jaya Sri Vardhan Samgoju — AI Engineer & ML Systems" />
+    <meta name="description" content="Portfolio of Jaya Sri Vardhan Samgoju, Computer Science undergraduate at RGUKT Ongole building RAG pipelines, LangGraph agents, Machine Learning, Generative AI, and Python systems." />
+    <meta name="keywords" content="Jaya Sri Vardhan Samgoju, AI Engineer, Machine Learning, Generative AI, Agentic AI, RAG, LangGraph, Python, FastAPI, Portfolio" />
     <meta name="author" content="Jaya Sri Vardhan Samgoju" />
-    
+
     <!-- Robots and Canonical -->
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://jayasrivardhansamgoju.github.io" />
-    
-    <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://jayasrivardhansamgoju.github.io" />
-    <meta property="og:title" content="Jaya Sri Vardhan Samgoju | Machine Learning Engineer" />
-    <meta property="og:description" content="Computer Science undergraduate building full-stack and AI-powered products with Python, FastAPI, PostgreSQL, React, TypeScript, and Docker." />
-    <meta property="og:image" content="https://jayasrivardhansamgoju.github.io/assets/hero_portrait.jpg" />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://jayasrivardhansamgoju.github.io" />
-    <meta property="twitter:title" content="Jaya Sri Vardhan Samgoju | Machine Learning Engineer" />
-    <meta property="twitter:description" content="Computer Science undergraduate building full-stack and AI-powered products with Python, FastAPI, PostgreSQL, React, TypeScript, and Docker." />
-    <meta property="twitter:image" content="https://jayasrivardhansamgoju.github.io/assets/hero_portrait.jpg" />
+    <link rel="canonical" href="https://jayasrivardhansamgoju.github.io/" />
 
-    <!-- Schema.org JSON-LD -->
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jayasrivardhansamgoju.github.io/" />
+    <meta property="og:title" content="Jaya Sri Vardhan Samgoju — AI Engineer & ML Systems" />
+    <meta property="og:description" content="Computer Science undergraduate at RGUKT Ongole building RAG pipelines, multi-agent LangGraph workflows, and practical ML systems in Python." />
+    <meta property="og:image" content="https://jayasrivardhansamgoju.github.io/og-signal-paper.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://jayasrivardhansamgoju.github.io/" />
+    <meta name="twitter:title" content="Jaya Sri Vardhan Samgoju — AI Engineer & ML Systems" />
+    <meta name="twitter:description" content="Computer Science undergraduate at RGUKT Ongole building RAG pipelines, multi-agent LangGraph workflows, and practical ML systems in Python." />
+    <meta name="twitter:image" content="https://jayasrivardhansamgoju.github.io/og-signal-paper.png" />
+
+    <!-- Schema.org Person JSON-LD -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Jaya Sri Vardhan Samgoju",
-        "jobTitle": "AI & Full-Stack Systems Engineer",
-        "description": "Computer Science undergraduate building full-stack and AI-powered products with Python, FastAPI, PostgreSQL, React, TypeScript, and Docker.",
-        "url": "https://jayasrivardhansamgoju.github.io",
-        "image": "https://jayasrivardhansamgoju.github.io/assets/hero_portrait.jpg",
+        "jobTitle": "AI Engineer",
+        "description": "Computer Science undergraduate at RGUKT Ongole building RAG pipelines, multi-agent LangGraph workflows, and practical ML systems in Python.",
+        "url": "https://jayasrivardhansamgoju.github.io/",
+        "image": "https://jayasrivardhansamgoju.github.io/og-signal-paper.png",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Rajiv Gandhi University of Knowledge Technologies (RGUKT), Ongole"
+        },
         "sameAs": [
           "https://github.com/JayaSriVardhanSamgoju",
           "https://www.linkedin.com/in/jaya-sri-vardhan-samgoju/"
@@ -50,32 +73,14 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
     <style>
-      /* Prevent FOUC */
-      body { background: #000; }
+      /* First-paint background to eliminate flash */
+      html[data-theme='dark'], html[data-theme='dark'] body { background: #0B1410; color: #F3EADB; }
+      html[data-theme='light'], html[data-theme='light'] body { background: #F3EADB; color: #14201A; }
     </style>
-    <script type="module" crossorigin src="/assets/index-DfUxnVDq.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-B_R34ikJ.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-zNZssdpl.css">
+    <script type="module" crossorigin src="/assets/index-1xwKCFsc.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-zsPJ84g6.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DZGBPJXC.css">
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
