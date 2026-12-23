@@ -6,6 +6,7 @@ import { useMotion } from '../hooks/useMotion';
 import { GithubIcon, LinkedinIcon, MailIcon } from './Icons';
 import Magnetic from './Magnetic';
 import TextScramble from './TextScramble';
+import HeroVisual from './HeroVisual';
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -17,8 +18,8 @@ interface HeroProps {
  * 3-zone editorial Hero closely matching Reference 2 in both light and dark modes:
  * - Left: availability line, 2-line display serif name with flat tilted citrine swash,
  *   static mono role line, concise bio, primary CTA + Resume (PDF) download
- * - Center: real engraving portrait with geometric tilted citrine backing shape
- *   and diagonal hairline divider
+ * - Center: interactive agentic RAG architecture blueprint with geometric
+ *   citrine backing shape, diagonal hairline divider, and scroll parallax
  * - Right: thin vertical hairline, stacked serif manifesto (Code. Innovate. Collaborate.),
  *   and GitHub / LinkedIn / Email icon links
  */
@@ -162,14 +163,14 @@ const Hero: React.FC<HeroProps> = ({ onViewWork }) => {
           </motion.div>
         </div>
 
-        {/* Zone 2: Center Portrait Composition */}
+        {/* Zone 2: Center Interactive Architecture Blueprint */}
         <motion.div
           className="hero-center"
           initial={reduced ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduced ? 0 : 0.92, delay: reduced ? 0 : 0.2, ease: EASE }}
+          transition={{ duration: reduced ? 0 : 0.88, delay: reduced ? 0 : 0.18, ease: EASE }}
         >
-          <div className="hero-portrait-stage">
+          <div className="hero-portrait-stage hero-visual-stage">
             <motion.span
               className="hero-diag-rule"
               aria-hidden="true"
@@ -183,22 +184,11 @@ const Hero: React.FC<HeroProps> = ({ onViewWork }) => {
               aria-hidden="true"
               style={reduced ? undefined : { y: shapeY }}
             />
-            <span className="hero-crescent-ring" aria-hidden="true" />
             <motion.div
-              className="hero-portrait-frame"
+              className="hero-visual-slot"
               style={reduced ? undefined : { y: portraitY }}
             >
-              <motion.img
-                src={personalInfo.heroImage}
-                alt={`Portrait of ${personalInfo.name}`}
-                width={614}
-                height={768}
-                className="hero-portrait-img"
-                decoding="async"
-                initial={reduced ? false : { opacity: 0, scale: 1.03 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: reduced ? 0 : 1.0, delay: reduced ? 0 : 0.22, ease: EASE }}
-              />
+              <HeroVisual />
             </motion.div>
           </div>
         </motion.div>

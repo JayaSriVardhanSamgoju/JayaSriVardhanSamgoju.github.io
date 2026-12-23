@@ -128,15 +128,15 @@ const Navbar: React.FC<NavbarProps> = ({
           type="button"
           className="brand-lockup"
           onClick={() => handleNavClick('hero')}
-          aria-label="Samgoju — Home"
+          aria-label="SJSV — Home"
         >
           <span className="brand-code-mark" aria-hidden="true">
             &lt;/&gt;
           </span>
-          {!isDesktop && <span className="brand-wordmark">Samgoju</span>}
+          {!isDesktop && <span className="brand-wordmark">SJSV</span>}
           {isDesktop && (
             <span className="nav-dock-tooltip" aria-hidden="true">
-              <span>Samgoju</span>
+              <span>SJSV</span>
             </span>
           )}
         </button>
