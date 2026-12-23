@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { projectsData, skillsCategories, type SkillItem } from '../data/portfolioData';
+import { useMotion } from '../hooks/useMotion';
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface StackMapProps {
   activeCategoryId: number | null;
@@ -8,6 +11,7 @@ interface StackMapProps {
 }
 
 const StackMap: React.FC<StackMapProps> = ({ activeCategoryId, onOpenProjectById }) => {
+  const { reduced } = useMotion();
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
 
@@ -44,8 +48,8 @@ const StackMap: React.FC<StackMapProps> = ({ activeCategoryId, onOpenProjectById
       <div className="stack-map-head">
         <span className="stack-map-kicker">
           {activeCategoryId === null
-            ? 'ALL CATEGORIES · SELECT A SKILL OR PROJECT TO TRACE EVIDENCE'
-            : 'FILTERED VIEW · SELECT A SKILL OR PROJECT'}
+            ? 'All categories · select a skill or project to trace evidence'
+            : 'Filtered view · select a skill or project'}
         </span>
         {activeDimming && (
           <button
@@ -64,8 +68,14 @@ const StackMap: React.FC<StackMapProps> = ({ activeCategoryId, onOpenProjectById
       <div className="stack-map-grid">
         {/* Left: Skills */}
         <div className="stack-map-col">
-          <div className="stack-map-col-label">Skills &amp; Evidence</div>
-          <ul className="stack-map-skills">
+          <div className="stack-map-col-label">Skills &amp; evidence</div>
+          <motion.ul
+            key={activeCategoryId ?? 'all'}
+            className="stack-map-skills"
+            initial={reduced ? false : { opacity: 0.35 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduced ? 0 : 0.24, ease: EASE }}
+          >
             {visibleSkills.map((sk) => {
               const hl = isSkillHighlighted(sk);
               const dim = activeDimming && !hl;
@@ -96,12 +106,12 @@ const StackMap: React.FC<StackMapProps> = ({ activeCategoryId, onOpenProjectById
                 </li>
               );
             })}
-          </ul>
+          </motion.ul>
         </div>
 
         {/* Right: Projects */}
         <div className="stack-map-col">
-          <div className="stack-map-col-label">Proven In Projects</div>
+          <div className="stack-map-col-label">Proven in projects</div>
           <ul className="stack-map-projects">
             {projectsData.map((proj) => {
               const hl = isProjectHighlighted(proj.id);

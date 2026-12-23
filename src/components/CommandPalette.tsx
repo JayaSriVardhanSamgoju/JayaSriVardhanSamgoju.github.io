@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import {
   User,
@@ -11,14 +11,13 @@ import {
   Copy,
   Sun,
   Moon,
-  Sparkles,
+  SlidersHorizontal,
   MessageSquare,
-  RotateCcw,
   ArrowUpRight,
   Search,
 } from 'lucide-react';
 import { personalInfo, projectsData, type Project } from '../data/portfolioData';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from '../hooks/useTheme';
 import { useMotion } from '../hooks/useMotion';
 import { GithubIcon, LinkedinIcon } from './Icons';
 
@@ -28,7 +27,6 @@ interface CommandPaletteProps {
   onNavigate: (sectionId: string) => void;
   onOpenProject: (project: Project) => void;
   onOpenChat: () => void;
-  onReplayIntro: () => void;
   onCopyEmail: () => void;
 }
 
@@ -38,12 +36,28 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   onNavigate,
   onOpenProject,
   onOpenChat,
-  onReplayIntro,
   onCopyEmail,
 }) => {
   const { theme, toggleTheme } = useTheme();
   const { manualReduced, toggleReduced } = useMotion();
   const [search, setSearch] = useState('');
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const skipRestoreRef = useRef(false);
+
+  useEffect(() => {
+    if (open) {
+      skipRestoreRef.current = false;
+      prevFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return;
+    }
+    const prev = prevFocusRef.current;
+    prevFocusRef.current = null;
+    if (!skipRestoreRef.current && prev && document.contains(prev)) {
+      window.requestAnimationFrame(() => prev.focus());
+    }
+    skipRestoreRef.current = false;
+  }, [open]);
 
   const handleOpenChange = (next: boolean) => {
     if (!next) setSearch('');
@@ -70,6 +84,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!open) return null;
 
   const run = (fn: () => void) => {
+    skipRestoreRef.current = true;
     handleOpenChange(false);
     fn();
   };
@@ -90,12 +105,12 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
       >
         <Command label="Command palette" loop>
           <div className="cmdk-input-wrap">
-            <Search size={16} aria-hidden="true" className="cmdk-search-icon" />
+            <Search size={16} strokeWidth={1.5} aria-hidden="true" className="cmdk-search-icon" />
             <Command.Input
               autoFocus
               value={search}
               onValueChange={setSearch}
-              placeholder="Jump to a section, project, or action..."
+              placeholder="Jump to a section, project, or action"
               className="cmdk-input"
             />
             <button
@@ -113,25 +128,25 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
             <Command.Group heading="Navigate" className="cmdk-group">
               <Command.Item onSelect={() => run(() => onNavigate('about'))} className="cmdk-item">
-                <User size={15} aria-hidden="true" /> <span>About</span>
+                <User size={16} strokeWidth={1.5} aria-hidden="true" /> <span>About</span>
               </Command.Item>
               <Command.Item onSelect={() => run(() => onNavigate('projects'))} className="cmdk-item">
-                <Briefcase size={15} aria-hidden="true" /> <span>Projects</span>
+                <Briefcase size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Projects</span>
               </Command.Item>
               <Command.Item onSelect={() => run(() => onNavigate('education'))} className="cmdk-item">
-                <GraduationCap size={15} aria-hidden="true" /> <span>Education</span>
+                <GraduationCap size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Education</span>
               </Command.Item>
               <Command.Item onSelect={() => run(() => onNavigate('skills'))} className="cmdk-item">
-                <Code2 size={15} aria-hidden="true" /> <span>Skills &amp; Stack Map</span>
+                <Code2 size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Skills &amp; Stack Map</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => run(() => onNavigate('certifications'))}
                 className="cmdk-item"
               >
-                <Award size={15} aria-hidden="true" /> <span>Certifications</span>
+                <Award size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Certifications</span>
               </Command.Item>
               <Command.Item onSelect={() => run(() => onNavigate('contact'))} className="cmdk-item">
-                <Mail size={15} aria-hidden="true" /> <span>Contact</span>
+                <Mail size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Contact</span>
               </Command.Item>
             </Command.Group>
 
@@ -143,7 +158,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                   onSelect={() => run(() => onOpenProject(proj))}
                   className="cmdk-item"
                 >
-                  <Briefcase size={15} aria-hidden="true" />
+                  <Briefcase size={16} strokeWidth={1.5} aria-hidden="true" />
                   <span>{proj.shortName}</span>
                   <span className="cmdk-item-hint">{proj.category}</span>
                 </Command.Item>
@@ -157,29 +172,26 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 }
                 className="cmdk-item"
               >
-                <FileText size={15} aria-hidden="true" /> <span>Open Resume (PDF)</span>
+                <FileText size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Open Resume (PDF)</span>
               </Command.Item>
               <Command.Item onSelect={() => run(onCopyEmail)} className="cmdk-item">
-                <Copy size={15} aria-hidden="true" /> <span>Copy email ({personalInfo.email})</span>
+                <Copy size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Copy email ({personalInfo.email})</span>
               </Command.Item>
               <Command.Item onSelect={() => run(() => toggleTheme())} className="cmdk-item">
                 {theme === 'light' ? (
-                  <Moon size={15} aria-hidden="true" />
+                  <Moon size={16} strokeWidth={1.5} aria-hidden="true" />
                 ) : (
-                  <Sun size={15} aria-hidden="true" />
+                  <Sun size={16} strokeWidth={1.5} aria-hidden="true" />
                 )}
                 <span>Switch to {theme === 'light' ? 'dark' : 'light'} theme</span>
                 <kbd className="cmdk-kbd">T</kbd>
               </Command.Item>
               <Command.Item onSelect={() => run(toggleReduced)} className="cmdk-item">
-                <Sparkles size={15} aria-hidden="true" />
+                <SlidersHorizontal size={16} strokeWidth={1.5} aria-hidden="true" />
                 <span>{manualReduced ? 'Enable full motion' : 'Reduce motion'}</span>
               </Command.Item>
               <Command.Item onSelect={() => run(onOpenChat)} className="cmdk-item">
-                <MessageSquare size={15} aria-hidden="true" /> <span>Open Ask Sri Assistant</span>
-              </Command.Item>
-              <Command.Item onSelect={() => run(onReplayIntro)} className="cmdk-item">
-                <RotateCcw size={15} aria-hidden="true" /> <span>Replay intro sequence</span>
+                <MessageSquare size={16} strokeWidth={1.5} aria-hidden="true" /> <span>Open Ask Sri Assistant</span>
               </Command.Item>
             </Command.Group>
 
@@ -190,8 +202,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 }
                 className="cmdk-item"
               >
-                <GithubIcon size={15} /> <span>GitHub Profile</span>
-                <ArrowUpRight size={13} className="cmdk-item-hint" aria-hidden="true" />
+                <GithubIcon size={16} /> <span>GitHub Profile</span>
+                <ArrowUpRight size={14} strokeWidth={1.5} className="cmdk-item-hint" aria-hidden="true" />
               </Command.Item>
               <Command.Item
                 onSelect={() =>
@@ -199,8 +211,8 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                 }
                 className="cmdk-item"
               >
-                <LinkedinIcon size={15} /> <span>LinkedIn Profile</span>
-                <ArrowUpRight size={13} className="cmdk-item-hint" aria-hidden="true" />
+                <LinkedinIcon size={16} /> <span>LinkedIn Profile</span>
+                <ArrowUpRight size={14} strokeWidth={1.5} className="cmdk-item-hint" aria-hidden="true" />
               </Command.Item>
             </Command.Group>
           </Command.List>

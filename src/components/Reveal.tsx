@@ -2,7 +2,7 @@ import React, { type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { useMotion } from '../hooks/useMotion';
 
-const OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface RevealProps {
   children: ReactNode;
@@ -15,8 +15,8 @@ interface RevealProps {
 const Reveal: React.FC<RevealProps> = ({
   children,
   delay = 0,
-  duration = 0.7,
-  y = 22,
+  duration = 0.56,
+  y = 14,
   className = '',
 }) => {
   const { reduced } = useMotion();
@@ -24,10 +24,10 @@ const Reveal: React.FC<RevealProps> = ({
   return (
     <motion.div
       className={className}
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y }}
-      whileInView={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some', margin: '0px 0px -8% 0px' }}
-      transition={{ duration: reduced ? 0.2 : duration, delay: reduced ? 0 : delay, ease: OUT_EXPO }}
+      initial={reduced ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -6% 0px' }}
+      transition={{ duration: reduced ? 0 : duration, delay: reduced ? 0 : delay, ease: EASE }}
     >
       {children}
     </motion.div>

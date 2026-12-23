@@ -31,6 +31,8 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
 
   useEffect(() => {
     if (!project) return;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     lenis?.stop();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -46,6 +48,9 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
       lenis?.start();
+      if (previousFocus && document.contains(previousFocus)) {
+        window.requestAnimationFrame(() => previousFocus.focus());
+      }
     };
   }, [project, onClose, lenis]);
 
@@ -66,11 +71,22 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
             aria-labelledby={`spotlight-title-${project.id}`}
             className="spotlight-dialog"
             data-lenis-prevent
-            layoutId={reduced ? undefined : `proj-card-${project.id}`}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: reduced ? 0.1 : 0.32, ease: [0.16, 1, 0.3, 1] }}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, clipPath: 'inset(6% 0% 6% 0% round 16px)', y: 12 }
+            }
+            animate={
+              reduced
+                ? { opacity: 1 }
+                : { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 16px)', y: 0 }
+            }
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, clipPath: 'inset(4% 0% 4% 0% round 16px)', y: 8 }
+            }
+            transition={{ duration: reduced ? 0.12 : 0.34, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="spotlight-head">
@@ -93,7 +109,7 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
                 onClick={onClose}
                 aria-label="Close project details"
               >
-                <X size={18} aria-hidden="true" />
+                <X size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
@@ -115,7 +131,7 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
                   className={`spotlight-tab ${tab === 'flow' ? 'is-active' : ''}`}
                   onClick={() => setTab('flow')}
                 >
-                  <GitBranch size={13} aria-hidden="true" />
+                  <GitBranch size={14} strokeWidth={1.5} aria-hidden="true" />
                   <span>Pipeline Flow</span>
                 </button>
               </div>
@@ -152,13 +168,13 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
                   )}
 
                   <div className="spotlight-section">
-                    <h3 className="spotlight-section-label">What It Does</h3>
+                    <h3 className="spotlight-section-label">What it does</h3>
                     <p className="spotlight-text">{project.description}</p>
                   </div>
 
                   {project.highlights && project.highlights.length > 0 && (
                     <div className="spotlight-section">
-                      <h3 className="spotlight-section-label">Key Implementation Highlights</h3>
+                      <h3 className="spotlight-section-label">Key implementation highlights</h3>
                       <ul className="spotlight-list">
                         {project.highlights.map((h, i) => (
                           <li key={i}>{h}</li>
@@ -169,7 +185,7 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
 
                   {project.decisions && project.decisions.length > 0 && (
                     <div className="spotlight-section">
-                      <h3 className="spotlight-section-label">Engineering Decisions</h3>
+                      <h3 className="spotlight-section-label">Engineering decisions</h3>
                       <ul className="spotlight-list">
                         {project.decisions.map((d, i) => (
                           <li key={i}>{d}</li>
@@ -191,9 +207,9 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
                   rel="noopener noreferrer"
                   className="btn-secondary"
                 >
-                  <GithubIcon size={15} />
+                  <GithubIcon size={16} />
                   <span>Repository</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
+                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
                 </a>
                 {project.demo && (
                   <a
@@ -203,7 +219,7 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
                     className="btn-secondary"
                   >
                     <span>Live Demo</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
+                    <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -216,7 +232,7 @@ const ProjectSpotlight: React.FC<ProjectSpotlightProps> = ({
                   onAskAbout(`Tell me about the architecture and trade-offs in ${project.shortName}.`);
                 }}
               >
-                <MessageSquare size={15} aria-hidden="true" />
+                <MessageSquare size={16} strokeWidth={1.5} aria-hidden="true" />
                 <span>Ask Sri about {project.shortName}</span>
               </button>
             </div>

@@ -17,6 +17,7 @@ export interface Project {
   status: string;
   name: string;
   shortName: string;
+  subtitle?: string;
   image: string;
   problem: string;
   description: string;
@@ -36,6 +37,8 @@ export interface EducationItem {
   period: string;
   stage: string | null;
   cgpa: number | null;
+  scoreLabel?: string;
+  scoreValue?: string;
   highlights: string[];
   coursework: string[];
 }
@@ -79,6 +82,7 @@ export interface PersonalInfo {
   availability: string;
   timezone: string;
   bio: string;
+  heroRoleLine: string;
   roles: string[];
   ctaPrimary: string;
   ctaSecondary: string;
@@ -116,7 +120,8 @@ export const personalInfo: PersonalInfo = {
   availability: 'Open to AI/ML/GenAI internships · India',
   timezone: 'Asia/Kolkata',
   bio: 'Computer Science and Engineering undergraduate at RGUKT, Ongole. I build evidence-grounded RAG pipelines, controlled tool-calling LLM systems, and practical ML backends with Python, FastAPI, PostgreSQL, React, and Docker.',
-  roles: ['AI Engineer', 'Data Scientist', 'ML Engineer', 'Works on LLMs'],
+  heroRoleLine: 'AI Engineer • GenAI & Agentic Systems',
+  roles: ['AI Engineer', 'Data Scientist', 'ML Engineer', 'Agentic AI & LLM Systems'],
   ctaPrimary: 'View My Work',
   ctaSecondary: 'Resume (PDF)',
   footerSummary: 'B.Tech CSE, RGUKT Ongole · AI Engineering, RAG & ML Systems',
@@ -125,31 +130,94 @@ export const personalInfo: PersonalInfo = {
 export const aboutContent = {
   index: '01',
   label: 'About',
-  heading: 'Building Reliable AI & Systems',
-  italicWord: 'Reliable',
+  heading: 'Engineering intelligent systems with purpose',
+  italicWord: 'purpose',
+  intro:
+    'B.Tech CSE undergraduate building grounded multi-agent AI systems, retrieval engines, and ML backends.',
   paragraphs: [
     'I am a Computer Science and Engineering undergraduate at RGUKT, Ongole (CGPA 9.1/10). My work spans full-stack web applications and applied machine learning pipelines from backend APIs through automated validation.',
-    'On the backend I work with Python, FastAPI, PostgreSQL, Redis, Docker, and Server-Sent Events (SSE), paired with React, Next.js, and TypeScript on the frontend.',
-    'Across IncidentLens, SynoptiQ, CloudPulse AI, Real-Time Industrial Equipment Failure Detection, and VisionixAI, I focus on bounded tool-calling agents, hybrid retrieval (FAISS + BM25 + CrossEncoder reranking), streaming anomaly detection, and grounding guardrails.',
+    'On the backend I work with Python, FastAPI, PostgreSQL, Docker, and Server-Sent Events (SSE), paired with React, Next.js, and TypeScript on the frontend.',
+    'Across SynoptiQ, IncidentLens, CloudPulse AI, Real-Time Industrial Equipment Failure Detection, and VisionixAI, I focus on hybrid retrieval (FAISS + BM25 + CrossEncoder reranking), deterministic RCA anchors, streaming anomaly detection, and grounding guardrails.',
   ],
 };
 
 export const projectsContent = {
   index: '02',
-  label: 'Projects',
-  heading: 'Selected Work',
-  italicWord: 'Work',
+  label: 'Selected work',
+  heading: 'Projects that solve real engineering problems',
+  italicWord: 'engineering',
+  intro:
+    'Flagship agentic RAG and incident analysis platforms, alongside applied ML and computer vision systems built end to end.',
 };
 
 export const projectsData: Project[] = [
   {
-    id: 'incidentlens',
+    id: 'synoptiq',
     num: '01',
+    featured: true,
+    category: 'Agentic RAG',
+    status: 'Completed',
+    name: 'SynoptiQ — AI Document Intelligence with Agentic RAG',
+    shortName: 'SynoptiQ',
+    subtitle: 'AI Document Intelligence with Agentic RAG',
+    image: '/assets/projects/SynoptiQ.webp',
+    problem:
+      'Single-prompt RAG pipelines break down on multi-step document queries, leak sensitive data without guardrails, and provide no verification or chunk-level citation traceability.',
+    description:
+      'Multi-agent Retrieval-Augmented Generation platform for uploading and querying PDF, DOCX, and TXT files. A LangGraph state machine coordinates Planner, Retriever, Synthesizer, and Verifier agents over hybrid retrieval (FAISS dense vectors, BM25 lexical search, and CrossEncoder ms-marco-MiniLM-L-6-v2 reranking), backed by FastAPI, input/output guardrails, JWT + RBAC auth, and SSE streaming to a Next.js 14 frontend.',
+    highlights: [
+      'LangGraph multi-agent workflow: Planner -> Retriever -> Synthesizer -> Verifier',
+      'Three-stage hybrid retrieval: FAISS IndexFlatL2 dense search, BM25Okapi lexical search, and CrossEncoder reranking',
+      'Rule-based input/output guardrails for prompt injection, jailbreak, and secret leakage filtering',
+      'JWT + RBAC auth (Admin, Researcher, Viewer), chunk-ID citations, confidence scoring, and SSE streaming UI',
+    ],
+    decisions: [
+      'Combined FAISS dense search with BM25 lexical retrieval and CrossEncoder reranking so exact technical terms and semantic queries both surface reliably',
+      'Added a dedicated Verifier agent and output guardrail gate to validate groundedness before returning answers',
+    ],
+    tags: [
+      'Python',
+      'FastAPI',
+      'LangGraph',
+      'LangChain',
+      'FAISS',
+      'BM25',
+      'CrossEncoder Reranking',
+      'Groq',
+      'Next.js 14',
+      'TypeScript',
+    ],
+    github: 'https://github.com/JayaSriVardhanSamgoju/Agentic-Document-Intelligence-Engine',
+    flow: {
+      nodes: [
+        { id: 'q', label: 'Query' },
+        { id: 'ig', label: 'Input\nGuardrails' },
+        { id: 'plan', label: 'Planner\nAgent' },
+        { id: 'ret', label: 'FAISS + BM25\nRetrieval' },
+        { id: 'rerank', label: 'CrossEncoder\nRerank' },
+        { id: 'syn', label: 'Synthesizer\nAgent' },
+        { id: 'ver', label: 'Verifier &\nOut Guardrails' },
+      ],
+      edges: [
+        ['q', 'ig'],
+        ['ig', 'plan'],
+        ['plan', 'ret'],
+        ['ret', 'rerank'],
+        ['rerank', 'syn'],
+        ['syn', 'ver'],
+      ],
+      caption: 'Verified directly from Agentic-Document-Intelligence-Engine README.',
+    },
+  },
+  {
+    id: 'incidentlens',
+    num: '02',
     featured: true,
     category: 'Agentic Investigation',
     status: 'v1.7 · Active',
     name: 'IncidentLens — Evidence-Driven Incident Investigation Platform',
     shortName: 'IncidentLens',
+    subtitle: 'Evidence-Driven RCA & Controlled Tool Calling Platform',
     image: '/assets/projects/incidentlens.webp',
     problem:
       'Unconstrained LLM incident assistants can hallucinate root causes, run unsafe queries, or loop indefinitely when inspecting logs, metrics, and deployments.',
@@ -157,7 +225,7 @@ export const projectsData: Project[] = [
       'Evidence-driven incident investigation platform combining deterministic Root Cause Analysis (RCA), semantic historical retrieval with local CPU SentenceTransformer embeddings (all-MiniLM-L6-v2), LLM-assisted synthesis, and Controlled Tool Calling (v1.7). A central read-only ToolRegistry exposes get_logs, get_metrics, get_deployments, get_incident, and search_historical_incidents inside strict async timeouts and a MAX_TOOL_STEPS = 4 boundary.',
     highlights: [
       'Typed read-only ToolRegistry + ToolExecutor with timeout, output-size limits, and sanitization',
-      'Local CPU SentenceTransformer historical incident retrieval with graceful fallback',
+      'Local CPU SentenceTransformer (all-MiniLM-L6-v2) historical incident retrieval with mock fallback',
       'InvestigationSynthesisValidator checking grounding, hallucination, and injection resistance',
       'PostgreSQL persistence via SQLAlchemy + deterministic synthetic telemetry scenarios',
     ],
@@ -198,61 +266,6 @@ export const projectsData: Project[] = [
     },
   },
   {
-    id: 'synoptiq',
-    num: '02',
-    featured: true,
-    category: 'Agentic RAG',
-    status: 'Completed',
-    name: 'SynoptiQ — Agentic Document Intelligence Engine',
-    shortName: 'SynoptiQ',
-    image: '/assets/projects/SynoptiQ.webp',
-    problem:
-      'Single-prompt RAG pipelines break down on multi-step document queries, leak sensitive data without guardrails, and provide no verification or chunk-level citation traceability.',
-    description:
-      'Multi-agent Retrieval-Augmented Generation (RAG) platform for uploading and querying PDF, DOCX, and TXT files. Uses a LangGraph orchestrator coordinating Planner, Retriever, Synthesizer, and Verifier agents over hybrid retrieval (FAISS dense vectors + BM25 lexical search + CrossEncoder reranking), with input/output guardrails, JWT + RBAC (Admin, Researcher, Viewer), confidence scoring, per-agent latency tracking, and real-time SSE streaming to a Next.js 14 frontend.',
-    highlights: [
-      'LangGraph multi-agent workflow: Planner -> Retriever -> Synthesizer -> Verifier',
-      'Hybrid retrieval combining FAISS dense search, BM25 lexical search, and CrossEncoder reranking',
-      'Input/output guardrails for prompt injection, jailbreaks, and sensitive data filtering',
-      'JWT + RBAC auth, chunk-ID citations, confidence indicator, and streaming Next.js 14 UI',
-    ],
-    decisions: [
-      'Chose hybrid FAISS + BM25 + CrossEncoder over pure vector search to preserve exact-term recall on technical documents',
-      'Added a dedicated Verifier stage to check groundedness against retrieved chunks before final delivery',
-    ],
-    tags: [
-      'FastAPI',
-      'LangChain',
-      'LangGraph',
-      'Groq',
-      'FAISS',
-      'BM25',
-      'Next.js 14',
-      'TypeScript',
-    ],
-    github: 'https://github.com/JayaSriVardhanSamgoju/Agentic-Document-Intelligence-Engine',
-    flow: {
-      nodes: [
-        { id: 'q', label: 'Query' },
-        { id: 'ig', label: 'Input\nGuardrails' },
-        { id: 'plan', label: 'Planner\nAgent' },
-        { id: 'ret', label: 'FAISS + BM25\nRetrieval' },
-        { id: 'rerank', label: 'CrossEncoder\nRerank' },
-        { id: 'syn', label: 'Synthesizer\nAgent' },
-        { id: 'ver', label: 'Verifier &\nOut Guardrails' },
-      ],
-      edges: [
-        ['q', 'ig'],
-        ['ig', 'plan'],
-        ['plan', 'ret'],
-        ['ret', 'rerank'],
-        ['rerank', 'syn'],
-        ['syn', 'ver'],
-      ],
-      caption: 'Verified directly from Agentic-Document-Intelligence-Engine README.',
-    },
-  },
-  {
     id: 'cloudpulse',
     num: '03',
     category: 'Predictive MLOps',
@@ -263,7 +276,7 @@ export const projectsData: Project[] = [
     problem:
       'Reactive CPU thresholds trigger instance spin-up minutes too late during traffic spikes, causing latency degradation or forcing teams to over-provision idle compute.',
     description:
-      'Predictive capacity forecasting and FinOps simulation platform using XGBoost time-series forecasting to anticipate CPU utilization and resource demand before spikes arrive, enabling proactive auto-scaling workflows with a FastAPI backend, React dashboard, and Docker setup.',
+      'Predictive capacity forecasting and FinOps simulation using XGBoost time-series models to anticipate CPU demand spikes before they degrade latency. Includes proactive scaling simulations, a FastAPI backend, React dashboard, and Docker setup.',
     highlights: [
       'XGBoost time-series forecasting on simulated infrastructure telemetry streams',
       'Proactive scaling policy simulation versus reactive CPU thresholds',
@@ -291,9 +304,9 @@ export const projectsData: Project[] = [
     problem:
       'Batch maintenance scripts detect abnormal sensor patterns too late to prevent unexpected industrial downtime.',
     description:
-      'Streaming ML pipeline that continuously ingests sensor data through Apache Kafka, flags anomalies with Isolation Forest and adaptive thresholds, pushes multi-level alerts (LOW/MEDIUM/HIGH) to a Streamlit dashboard, monitors data drift with EvidentlyAI, and logs experiments in MLflow.',
+      'Streaming ML pipeline ingesting simulated sensor telemetry through Apache Kafka and flagging anomalies with Isolation Forest and adaptive thresholds. Pushes multi-level alerts to Streamlit, tracks drift via EvidentlyAI, and logs runs in MLflow.',
     highlights: [
-      'Apache Kafka real-time sensor ingestion into FastAPI consumers',
+      'Apache Kafka streaming ingestion of simulated sensor telemetry into FastAPI consumers',
       'Isolation Forest anomaly detection with adaptive thresholds and severity tiers',
       'EvidentlyAI drift monitoring and MLflow experiment tracking',
     ],
@@ -332,6 +345,7 @@ export const educationContent = {
   label: 'Education',
   heading: 'Academic Record',
   italicWord: 'Record',
+  intro: 'Coursework and academic standing across undergraduate engineering and pre-university studies.',
 };
 
 export const educationData: EducationItem[] = [
@@ -378,10 +392,12 @@ export const educationData: EducationItem[] = [
     id: 'class10',
     side: 'left',
     degree: 'Secondary Education — Class X',
-    institution: 'Jawahar Navodaya Vidyalaya',
-    period: 'Score: 83%',
+    institution: 'Jawahar Navodaya Vidyalaya, Maddirala',
+    period: '',
     stage: null,
     cgpa: null,
+    scoreLabel: 'Score',
+    scoreValue: '83%',
     highlights: [
       'Central government residential school curriculum',
       'Selected via Jawahar Navodaya Vidyalaya Selection Test (JNVST)',
@@ -393,8 +409,9 @@ export const educationData: EducationItem[] = [
 export const skillsContent = {
   index: '04',
   label: 'Skills',
-  heading: 'Evidence & Stack',
-  italicWord: 'Stack',
+  heading: 'Tools, systems and engineering practice',
+  italicWord: 'practice',
+  intro: 'Every listed technology maps directly to verified project implementations, coursework, or certifications.',
 };
 
 export const skillsCategories: SkillCategory[] = [
@@ -488,7 +505,7 @@ export const skillsCategories: SkillCategory[] = [
         highlight: true,
       },
       { name: 'PostgreSQL', usedIn: ['incidentlens'], evidence: 'project' },
-      { name: 'Docker', usedIn: ['cloudpulse'], evidence: 'project' },
+      { name: 'Docker', usedIn: ['synoptiq', 'cloudpulse', 'industrial'], evidence: 'project' },
       { name: 'MLflow', usedIn: ['industrial'], evidence: 'project' },
       { name: 'EvidentlyAI', usedIn: ['industrial'], evidence: 'project' },
       { name: 'Pytest', usedIn: ['incidentlens', 'synoptiq'], evidence: 'project' },
@@ -514,33 +531,34 @@ export const certificationsContent = {
   label: 'Certifications',
   heading: 'Verified Credentials',
   italicWord: 'Credentials',
+  intro: 'Completed technical programs and academic certifications.',
 };
 
 export const certificationsData: Certification[] = [
   {
     id: 1,
-    title: 'Data Science, Machine Learning, Deep Learning & NLP Bootcamp',
+    title: 'Complete Data Science, Machine Learning, DL, NLP Bootcamp',
     issuer: 'Udemy',
     description:
       'Covers the data science lifecycle from preprocessing and exploratory analysis through ML models, CNN/RNN deep learning architectures, and NLP pipelines.',
   },
   {
     id: 2,
-    title: 'Foundations of Deep Learning',
+    title: 'Foundations of Deep Learning: Concepts and Applications',
     issuer: 'NPTEL · Elite (81%)',
     description:
       'Academic course covering gradient-based optimization, backpropagation, activations, CNNs, RNNs, and regularization.',
   },
   {
     id: 3,
-    title: 'Generative AI and ChatGPT',
+    title: 'Generative AI and ChatGPT - Self Paced',
     issuer: 'GeeksforGeeks',
     description:
       'Explores large language models, transformer architectures, prompt engineering, fine-tuning, and practical generative AI workflows.',
   },
   {
     id: 4,
-    title: 'Ignite India — Entrepreneurship & Innovation',
+    title: 'Ignite India',
     issuer: 'Wadhwani Foundation',
     description:
       'National program focused on ideation, business model design, structured problem solving, and scoping technology-driven ventures.',
@@ -550,8 +568,8 @@ export const certificationsData: Certification[] = [
 export const contactContent = {
   index: '06',
   label: 'Contact',
-  heading: 'Start a Conversation',
-  italicWord: 'Conversation',
+  heading: 'Have a problem worth engineering?',
+  italicWord: 'engineering',
   subheading: 'Questions, feedback, or internship opportunities',
   description:
     'Send a note through the Suggestion Box or email me directly. I reply to messages about ML pipelines, RAG systems, backend engineering, and AI/ML/GenAI internships.',

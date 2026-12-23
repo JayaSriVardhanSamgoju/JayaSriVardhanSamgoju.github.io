@@ -21,7 +21,8 @@ const Footer: React.FC<FooterProps> = ({ onBackToTop }) => {
     target: footerRef,
     offset: ['start end', 'end end'],
   });
-  const wordmarkY = useTransform(scrollYProgress, [0, 1], [32, 0]);
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], [16, 0]);
+  const traceScaleX = useTransform(scrollYProgress, [0, 1], [0.25, 1]);
 
   return (
     <footer ref={footerRef} className="site-footer">
@@ -78,11 +79,13 @@ const Footer: React.FC<FooterProps> = ({ onBackToTop }) => {
             className="footer-wordmark"
             style={reduced ? undefined : { y: wordmarkY }}
           >
-            {personalInfo.firstNameLine} <em>{personalInfo.lastNameLine}</em>
+            {personalInfo.firstNameLine} {personalInfo.lastNameLine}
           </motion.div>
-          <div className="sp-trace-divider footer-trace">
-            <span className="sp-trace-head" />
-          </div>
+          <motion.div
+            className="sp-trace-divider footer-trace"
+            style={{ scaleX: reduced ? 1 : traceScaleX }}
+            aria-hidden="true"
+          />
         </div>
 
         <div className="footer-bottom">

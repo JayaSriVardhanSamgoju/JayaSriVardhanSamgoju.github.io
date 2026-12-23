@@ -1,99 +1,83 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React from 'react';
+import { motion } from 'motion/react';
+import {
+  Terminal,
+  FileCode2,
+  Atom,
+  Server,
+  Zap,
+  Database,
+  Box,
+  GitBranch,
+  Layers,
+} from 'lucide-react';
 import { useMotion } from '../hooks/useMotion';
-import { tickerTechnologies } from '../data/portfolioData';
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+interface StackEntry {
+  name: string;
+  Icon: React.FC<{ size?: number; strokeWidth?: number; className?: string; 'aria-hidden'?: boolean }>;
+}
 
 /**
- * Transform-only stack ticker (F9): project-evidenced technologies only.
- * Velocity nudged subtly by scroll delta (clamped), pauses on hover/focus,
- * static under reduced motion.
+ * Single-row horizontal instrument bar matching Reference 2:
+ * Strictly verified project technologies only (zero AWS or unverified entries).
  */
+const VERIFIED_STACK_ITEMS: StackEntry[] = [
+  { name: 'Python', Icon: Terminal },
+  { name: 'TypeScript', Icon: FileCode2 },
+  { name: 'React', Icon: Atom },
+  { name: 'Node.js', Icon: Server },
+  { name: 'FastAPI', Icon: Zap },
+  { name: 'PostgreSQL', Icon: Database },
+  { name: 'Docker', Icon: Box },
+  { name: 'LangGraph', Icon: GitBranch },
+  { name: 'FAISS', Icon: Layers },
+];
+
 const StackTicker: React.FC = () => {
   const { reduced } = useMotion();
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || reduced) return;
-
-    let offset = 0;
-    let velocityBoost = 0;
-    let lastScrollY = window.scrollY;
-    let lastTime = performance.now();
-    let rafId: number | null = null;
-    let active = true;
-
-    const onScroll = () => {
-      const y = window.scrollY;
-      const dy = Math.abs(y - lastScrollY);
-      lastScrollY = y;
-      velocityBoost = Math.min(2.2, dy * 0.04);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    const tick = (now: number) => {
-      if (!active) return;
-      const dt = Math.min(64, now - lastTime);
-      lastTime = now;
-
-      if (!paused && !document.hidden) {
-        const halfWidth = track.scrollWidth / 2;
-        if (halfWidth > 0) {
-          offset += (0.04 + velocityBoost * 0.04) * dt;
-          if (offset >= halfWidth) offset -= halfWidth;
-          track.style.transform = `translate3d(-${offset}px, 0, 0)`;
-        }
-        velocityBoost *= 0.92;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      active = false;
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [paused, reduced]);
-
-  if (reduced) {
-    return (
-      <div className="stack-ticker stack-ticker--static" aria-label="Verified project technologies">
-        <div className="sp-container stack-ticker-static-row">
-          {tickerTechnologies.map((tech, i) => (
-            <React.Fragment key={tech}>
-              <span className="ticker-item">{tech}</span>
-              {i < tickerTechnologies.length - 1 && (
-                <span className="ticker-sep" aria-hidden="true">/</span>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const doubled = [...tickerTechnologies, ...tickerTechnologies];
 
   return (
-    <div
-      className="stack-ticker"
-      aria-label="Verified project technologies"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <div className="stack-ticker-track" ref={trackRef}>
-        {doubled.map((tech, i) => (
-          <React.Fragment key={`${tech}-${i}`}>
-            <span className="ticker-item">{tech}</span>
-            <span className="ticker-sep" aria-hidden="true">/</span>
-          </React.Fragment>
-        ))}
+    <section className="stack-bar" aria-label="Verified project technologies">
+      <motion.span
+        className="stack-bar-rule stack-bar-rule--top"
+        initial={reduced ? { scaleX: 1 } : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: reduced ? 0 : 0.44, ease: EASE }}
+        aria-hidden="true"
+      />
+      <div className="stack-bar-inner">
+        <div className="stack-bar-label">
+          <span className="stack-bar-index">00</span>
+          <span>Stack index</span>
+        </div>
+
+        <ul className="stack-bar-list" data-lenis-prevent>
+          {VERIFIED_STACK_ITEMS.map(({ name, Icon }) => (
+            <li key={name} className="stack-bar-item">
+              <Icon size={16} strokeWidth={1.5} className="stack-bar-icon" aria-hidden={true} />
+              <span>{name}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="stack-bar-status" aria-label="Portfolio status online">
+          <span className="stack-bar-dot" aria-hidden="true" />
+          <span>Online</span>
+        </div>
       </div>
-    </div>
+      <motion.span
+        className="stack-bar-rule stack-bar-rule--bottom"
+        initial={reduced ? { scaleX: 1 } : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: reduced ? 0 : 0.44, delay: reduced ? 0 : 0.05, ease: EASE }}
+        aria-hidden="true"
+      />
+    </section>
   );
 };
 

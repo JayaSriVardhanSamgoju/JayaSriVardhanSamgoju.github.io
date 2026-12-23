@@ -1,26 +1,39 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'motion/react';
-import { ArrowRight, FileText, ArrowDown } from 'lucide-react';
-import { personalInfo, siteMeta } from '../data/portfolioData';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowRight, Download } from 'lucide-react';
+import { personalInfo } from '../data/portfolioData';
 import { useMotion } from '../hooks/useMotion';
-import ClipImage from './ClipImage';
-import MagneticButton from './MagneticButton';
-import TypeWriter from './TypeWriter';
 import { GithubIcon, LinkedinIcon, MailIcon } from './Icons';
+import Magnetic from './Magnetic';
+import TextScramble from './TextScramble';
 
-const OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface HeroProps {
   onViewWork: () => void;
-  ready?: boolean;
 }
 
-const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
-  const sectionRef = useRef<HTMLElement>(null);
+/**
+ * 3-zone editorial Hero closely matching Reference 2 in both light and dark modes:
+ * - Left: availability line, 2-line display serif name with flat tilted citrine swash,
+ *   static mono role line, concise bio, primary CTA + Resume (PDF) download
+ * - Center: real engraving portrait with geometric tilted citrine backing shape
+ *   and diagonal hairline divider
+ * - Right: thin vertical hairline, stacked serif manifesto (Code. Innovate. Collaborate.),
+ *   and GitHub / LinkedIn / Email icon links
+ */
+const Hero: React.FC<HeroProps> = ({ onViewWork }) => {
+  const heroRef = useRef<HTMLElement>(null);
   const { reduced } = useMotion();
   const [localTime, setLocalTime] = useState<string>('');
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -22]);
+  const shapeY = useTransform(scrollYProgress, [0, 1], [0, 26]);
+  const ruleY = useTransform(scrollYProgress, [0, 1], [0, -34]);
 
-  // Live subtle local-time clock (Asia/Kolkata)
   useEffect(() => {
     if (!personalInfo.timezone) return;
     const fmt = () => {
@@ -41,68 +54,17 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
     return () => window.clearInterval(id);
   }, []);
 
-  // Scroll-linked Hero exit: gentle scale-down + fade + slower vertical parallax
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const exitScale = useTransform(scrollYProgress, [0, 1], [1, 0.93]);
-  const exitOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.38]);
-  const exitY = useTransform(scrollYProgress, [0, 1], [0, 56]);
-
-  // Portrait mouse parallax (up to 12px)
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const parallaxX = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.5 });
-  const parallaxY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.5 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (reduced || !sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    rawX.set(((e.clientX - rect.left) / rect.width - 0.5) * 24);
-    rawY.set(((e.clientY - rect.top) / rect.height - 0.5) * 24);
-  };
-
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
-
   return (
-    <section
-      className="hero-section"
-      id="hero"
-      ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      {/* Faint 12-column desktop guide lines */}
-      <div className="hero-guides" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <span key={i} className="hero-guide-col" />
-        ))}
-      </div>
-
-      {/* Top mono meta row — cleanly separated vertical zone from navbar dock */}
-      <div className="hero-meta-row" aria-label="Portfolio metadata">
-        <span className="hero-meta-item">{siteMeta.brandLeft}</span>
-        <span className="hero-meta-rule" aria-hidden="true" />
-        <span className="hero-meta-item">{siteMeta.brandRight}</span>
-      </div>
-
-      {/* Main 12-column editorial grid */}
-      <motion.div
-        className="hero-grid"
-        style={reduced ? undefined : { scale: exitScale, opacity: exitOpacity, y: exitY }}
-      >
+    <section ref={heroRef} className="hero-section" id="hero">
+      <div className="hero-inner">
+        {/* Zone 1: Left Editorial Content */}
         <div className="hero-left">
-          {/* Subtle availability status & live local time */}
           {(personalInfo.availability || localTime) && (
             <motion.div
               className="hero-status-row"
-              initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 8 }}
+              initial={reduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: OUT_EXPO }}
+              transition={{ duration: reduced ? 0 : 0.65, delay: reduced ? 0 : 0.08, ease: EASE }}
             >
               {personalInfo.availability && (
                 <span className="hero-status-item">
@@ -118,22 +80,13 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
             </motion.div>
           )}
 
-          <motion.p
-            className="hero-greeting"
-            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05, ease: OUT_EXPO }}
-          >
-            {personalInfo.greeting}
-          </motion.p>
-
           <h1 className="hero-name" aria-label={personalInfo.name}>
             <span className="hero-name-mask">
               <motion.span
                 className="hero-name-line"
-                initial={reduced ? { opacity: 1 } : { y: '100%' }}
+                initial={reduced ? false : { y: '65%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.68, delay: 0.08, ease: OUT_EXPO }}
+                transition={{ duration: reduced ? 0 : 0.85, delay: reduced ? 0 : 0.14, ease: EASE }}
               >
                 {personalInfo.firstNameLine}
               </motion.span>
@@ -142,20 +95,20 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
             <span className="hero-name-mask hero-name-mask--last">
               <motion.span
                 className="hero-name-line hero-name-line--italic"
-                initial={reduced ? { opacity: 1 } : { y: '100%' }}
+                initial={reduced ? false : { y: '65%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.72, delay: 0.14, ease: OUT_EXPO }}
+                transition={{ duration: reduced ? 0 : 0.85, delay: reduced ? 0 : 0.24, ease: EASE }}
               >
                 <span className="hero-last-wrap">
                   <motion.span
                     className="hero-swash"
                     aria-hidden="true"
-                    initial={{ scaleX: 0 }}
-                    animate={ready ? { scaleX: 1 } : { scaleX: 1 }}
+                    initial={reduced ? false : { scaleX: 0, opacity: 0 }}
+                    animate={{ scaleX: 1, opacity: 1 }}
                     transition={{
-                      duration: reduced ? 0 : 0.62,
-                      delay: reduced ? 0 : 0.35,
-                      ease: OUT_EXPO,
+                      duration: reduced ? 0 : 0.65,
+                      delay: reduced ? 0 : 0.5,
+                      ease: EASE,
                     }}
                   />
                   <span className="hero-last-text">{personalInfo.lastNameLine}</span>
@@ -165,112 +118,133 @@ const Hero: React.FC<HeroProps> = ({ onViewWork, ready = true }) => {
           </h1>
 
           <motion.p
-            className="hero-bio"
-            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 12 }}
+            className="hero-role-static"
+            initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: OUT_EXPO }}
+            transition={{ duration: reduced ? 0 : 0.72, delay: reduced ? 0 : 0.34, ease: EASE }}
+          >
+            <TextScramble text={personalInfo.heroRoleLine} delayMs={420} durationMs={460} />
+          </motion.p>
+
+          <motion.p
+            className="hero-bio"
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduced ? 0 : 0.76, delay: reduced ? 0 : 0.44, ease: EASE }}
           >
             {personalInfo.bio}
           </motion.p>
 
           <motion.div
-            className="hero-role"
-            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.25, ease: OUT_EXPO }}
-          >
-            <span className="hero-role-prefix" aria-hidden="true">&gt;_</span>
-            <TypeWriter phrases={personalInfo.roles} className="hero-role-type" />
-          </motion.div>
-
-          <motion.div
             className="hero-actions-row"
-            initial={reduced ? { opacity: 1 } : { opacity: 0.99, y: 12 }}
+            initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.58, delay: 0.3, ease: OUT_EXPO }}
+            transition={{ duration: reduced ? 0 : 0.76, delay: reduced ? 0 : 0.54, ease: EASE }}
           >
-            <MagneticButton strength={8}>
-              <button type="button" className="btn-primary" onClick={onViewWork}>
+            <Magnetic strength={0.18}>
+              <button type="button" className="btn-hero-primary" onClick={onViewWork}>
                 <span>{personalInfo.ctaPrimary}</span>
-                <ArrowRight size={16} aria-hidden="true" />
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
-            </MagneticButton>
+            </Magnetic>
 
-            <a
-              href={personalInfo.resumePath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary"
-            >
-              <FileText size={15} aria-hidden="true" />
-              <span>{personalInfo.ctaSecondary}</span>
-            </a>
-
-            <div className="hero-socials" aria-label="Social links">
+            <Magnetic strength={0.14}>
               <a
-                href={personalInfo.github}
+                href={personalInfo.resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hero-social-link"
-                aria-label="GitHub profile"
+                className="btn-hero-secondary"
               >
-                <GithubIcon />
+                <span>{personalInfo.ctaSecondary}</span>
+                <Download size={16} strokeWidth={1.5} aria-hidden="true" />
               </a>
-              <a
-                href={personalInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hero-social-link"
-                aria-label="LinkedIn profile"
-              >
-                <LinkedinIcon />
-              </a>
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="hero-social-link"
-                aria-label={`Email ${personalInfo.email}`}
-              >
-                <MailIcon />
-              </a>
-            </div>
+            </Magnetic>
           </motion.div>
         </div>
 
-        <div className="hero-right">
-          <motion.div
-            className="hero-portrait-stage"
-            style={reduced ? undefined : { x: parallaxX, y: parallaxY }}
-          >
-            <div className="hero-portrait-plate" aria-hidden="true" />
-            <div className="hero-portrait-outline" aria-hidden="true" />
-            <ClipImage immediate={ready} delay={0.18} duration={0.95} className="hero-portrait-mask">
-              <img
+        {/* Zone 2: Center Portrait Composition */}
+        <motion.div
+          className="hero-center"
+          initial={reduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : 0.92, delay: reduced ? 0 : 0.2, ease: EASE }}
+        >
+          <div className="hero-portrait-stage">
+            <motion.span
+              className="hero-diag-rule"
+              aria-hidden="true"
+              style={reduced ? { rotate: 16 } : { y: ruleY, rotate: 16 }}
+              initial={reduced ? false : { scaleY: 0, opacity: 0, rotate: 16 }}
+              animate={{ scaleY: 1, opacity: 1, rotate: 16 }}
+              transition={{ duration: reduced ? 0 : 0.9, delay: reduced ? 0 : 0.3, ease: EASE }}
+            />
+            <motion.span
+              className="hero-citrine-shape"
+              aria-hidden="true"
+              style={reduced ? undefined : { y: shapeY }}
+            />
+            <span className="hero-crescent-ring" aria-hidden="true" />
+            <motion.div
+              className="hero-portrait-frame"
+              style={reduced ? undefined : { y: portraitY }}
+            >
+              <motion.img
                 src={personalInfo.heroImage}
                 alt={`Portrait of ${personalInfo.name}`}
                 width={614}
                 height={768}
                 className="hero-portrait-img"
-                fetchPriority="high"
                 decoding="async"
+                initial={reduced ? false : { opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: reduced ? 0 : 1.0, delay: reduced ? 0 : 0.22, ease: EASE }}
               />
-            </ClipImage>
-          </motion.div>
-        </div>
-      </motion.div>
+            </motion.div>
+          </div>
+        </motion.div>
 
-      {/* Quiet scroll cue */}
-      <button
-        type="button"
-        className="hero-scroll-cue"
-        onClick={() => {
-          const el = document.getElementById('about');
-          el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-        }}
-        aria-label="Scroll to About section"
-      >
-        <span>Scroll</span>
-        <ArrowDown size={13} aria-hidden="true" />
-      </button>
+        {/* Zone 3: Right Editorial Manifesto + Social Links */}
+        <motion.div
+          className="hero-right"
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : 0.8, delay: reduced ? 0 : 0.48, ease: EASE }}
+        >
+          <p className="hero-manifesto" aria-hidden="true">
+            <span>Code.</span>
+            <em className="hero-manifesto-accent">Innovate.</em>
+            <span>Collaborate.</span>
+          </p>
+
+          <div className="hero-socials" aria-label="Social links">
+            <a
+              href={personalInfo.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-social-icon"
+              aria-label="GitHub profile"
+            >
+              <GithubIcon size={18} />
+            </a>
+            <a
+              href={personalInfo.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-social-icon"
+              aria-label="LinkedIn profile"
+            >
+              <LinkedinIcon size={18} />
+            </a>
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="hero-social-icon"
+              aria-label={`Email ${personalInfo.email}`}
+            >
+              <MailIcon size={18} />
+            </a>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 };

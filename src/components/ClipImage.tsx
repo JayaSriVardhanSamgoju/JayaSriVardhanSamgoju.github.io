@@ -2,7 +2,7 @@ import React, { type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { useMotion } from '../hooks/useMotion';
 
-const OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface ClipImageProps {
   children: ReactNode;
@@ -16,19 +16,19 @@ const ClipImage: React.FC<ClipImageProps> = ({
   children,
   className = '',
   delay = 0,
-  duration = 0.95,
+  duration = 0.6,
   immediate = false,
 }) => {
   const { reduced } = useMotion();
 
   const initial = reduced
     ? { opacity: 0 }
-    : { clipPath: 'inset(10% 0% 10% 0%)', opacity: 0.3 };
+    : { clipPath: 'inset(6% 0% 6% 0%)', opacity: 0.4 };
   const target = reduced
     ? { opacity: 1 }
     : { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 };
 
-  const innerInitial = reduced ? { scale: 1 } : { scale: 1.1 };
+  const innerInitial = reduced ? { scale: 1 } : { scale: 1.04 };
   const innerTarget = { scale: 1 };
 
   const props = immediate
@@ -42,12 +42,12 @@ const ClipImage: React.FC<ClipImageProps> = ({
     <motion.div
       className={`clip-image ${className}`}
       {...props}
-      transition={{ duration: reduced ? 0.2 : duration, delay: reduced ? 0 : delay, ease: OUT_EXPO }}
+      transition={{ duration: reduced ? 0.16 : duration, delay: reduced ? 0 : delay, ease: EASE }}
     >
       <motion.div
         className="clip-image-inner"
         {...innerProps}
-        transition={{ duration: reduced ? 0.2 : duration * 1.06, delay: reduced ? 0 : delay, ease: OUT_EXPO }}
+        transition={{ duration: reduced ? 0.16 : duration * 1.04, delay: reduced ? 0 : delay, ease: EASE }}
       >
         {children}
       </motion.div>

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Send, X, MessageSquare, Copy, RotateCcw, Check } from 'lucide-react';
+import { Send, X, Copy, RotateCcw, Check } from 'lucide-react';
 import { useMotion } from '../hooks/useMotion';
 
 interface ChatMessage {
@@ -64,10 +64,6 @@ const RobotSVG: React.FC = () => (
       <circle className="dot" cx="60" cy="14" r="3" fill="var(--accent)" />
       <circle className="dot" cx="70" cy="20" r="3" fill="var(--accent)" />
     </g>
-    <g id="sparkles" opacity="0">
-      <text x="18" y="32" fontSize="12" fill="var(--accent)">✦</text>
-      <text x="90" y="28" fontSize="10" fill="var(--accent)">✦</text>
-    </g>
     <text id="confused-mark" x="92" y="24" fontSize="18" fontWeight="bold" fill="var(--accent)" opacity="0" textAnchor="middle">?</text>
   </svg>
 );
@@ -105,7 +101,7 @@ function formatResponse(text: string): string {
 function getSectionPrompts(section: string): string[] {
   switch (section) {
     case 'projects':
-      return ['Explain IncidentLens v1.7', 'How does SynoptiQ retrieve docs?', 'Compare your ML projects'];
+      return ['Explain IncidentLens', 'How does SynoptiQ retrieve docs?', 'Compare your ML projects'];
     case 'skills':
       return ['Strongest backend skills?', 'What retrieval tools do you use?'];
     case 'education':
@@ -117,14 +113,16 @@ function getSectionPrompts(section: string): string[] {
   }
 }
 
-const API_URL =
+const DEFAULT_API_URL =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:3000/api/chat'
-    : import.meta.env.VITE_ASK_SRI_API_URL || 'https://backend-one-beige-76.vercel.app/api/chat';
+    : 'https://backend-one-beige-76.vercel.app/api/chat';
+
+const API_URL = import.meta.env.VITE_ASK_SRI_API_URL || DEFAULT_API_URL;
 
 const WELCOME_MSG: ChatMessage = {
   id: 'welcome',
-  text: "Hey! I'm Ask Sri — your guide to Sri's portfolio.\nAsk about IncidentLens, SynoptiQ, skills, education, or resume.",
+  text: "I'm Ask Sri — your guide to Sri's portfolio.\nAsk about IncidentLens, SynoptiQ, skills, education, or resume.",
   sender: 'bot',
   time: 'Now',
 };
@@ -133,11 +131,18 @@ interface ChatbotProps {
   onNavigate: (sectionId: string) => void;
   activeSection: string;
   openSignal?: { seq: number; prefill?: string } | null;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal }) => {
+const Chatbot: React.FC<ChatbotProps> = ({
+  onNavigate,
+  activeSection,
+  openSignal,
+  isOpen,
+  onOpenChange,
+}) => {
   const { reduced } = useMotion();
-  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
       const saved = sessionStorage.getItem(HISTORY_STORAGE_KEY);
@@ -157,10 +162,13 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const fabRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const inactivityRef = useRef<number | null>(null);
   const popupTimerRef = useRef<number | null>(null);
+  const onOpenChangeRef = useRef(onOpenChange);
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  });
 
   useEffect(() => {
     try {
@@ -173,7 +181,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
   useEffect(() => {
     if (!openSignal) return;
     const t = window.setTimeout(() => {
-      setIsOpen(true);
+      onOpenChangeRef.current(true);
       setShowPopup(false);
       if (openSignal.prefill) {
         setInputValue(openSignal.prefill);
@@ -191,7 +199,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
       wasOpenRef.current = true;
       const t = window.setTimeout(() => inputRef.current?.focus(), 180);
       const onEsc = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setIsOpen(false);
+        if (e.key === 'Escape') onOpenChangeRef.current(false);
       };
       window.addEventListener('keydown', onEsc);
       return () => {
@@ -201,7 +209,8 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
     }
     if (wasOpenRef.current) {
       wasOpenRef.current = false;
-      fabRef.current?.focus();
+      const launcher = document.querySelector<HTMLButtonElement>('.header-ask-btn');
+      launcher?.focus();
     }
   }, [isOpen]);
 
@@ -313,22 +322,25 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
             if (!dataLine) continue;
 
             const eventName = eventLine ? eventLine.slice(7).trim() : 'message';
+            let payload: { sources?: unknown; done?: boolean; error?: unknown; text?: unknown } | null = null;
             try {
-              const payload = JSON.parse(dataLine.slice(6));
-              if (eventName === 'sources' && Array.isArray(payload.sources)) {
-                sources = payload.sources.filter((s: unknown): s is string => typeof s === 'string');
-                continue;
-              }
-              if (payload.done) continue;
-              if (payload.error) throw new Error('Stream error');
-              if (typeof payload.text === 'string') {
-                fullText += payload.text;
-                setMessages((prev) =>
-                  prev.map((m) => (m.id === botId ? { ...m, text: fullText } : m))
-                );
-              }
+              payload = JSON.parse(dataLine.slice(6));
             } catch {
               // ignore malformed SSE chunk
+              continue;
+            }
+            if (!payload) continue;
+            if (eventName === 'sources' && Array.isArray(payload.sources)) {
+              sources = payload.sources.filter((s: unknown): s is string => typeof s === 'string');
+              continue;
+            }
+            if (payload.done) continue;
+            if (payload.error) throw new Error('Stream error');
+            if (typeof payload.text === 'string') {
+              fullText += payload.text;
+              setMessages((prev) =>
+                prev.map((m) => (m.id === botId ? { ...m, text: fullText } : m))
+              );
             }
           }
         }
@@ -374,7 +386,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
   );
 
   const handleCopyAnswer = (id: number | string, text: string) => {
-    void navigator.clipboard?.writeText(text);
+    void navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedId(id);
     window.setTimeout(() => setCopiedId(null), 1600);
   };
@@ -393,7 +405,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
             transition={{ duration: 0.28 }}
             onClick={() => {
               setShowPopup(false);
-              setIsOpen(true);
+              onOpenChange(true);
             }}
             role="button"
             tabIndex={0}
@@ -401,7 +413,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 setShowPopup(false);
-                setIsOpen(true);
+                onOpenChange(true);
               }
             }}
           >
@@ -416,29 +428,13 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
               }}
               aria-label="Dismiss assistant tip"
             >
-              <X size={13} aria-hidden="true" />
+              <X size={14} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <motion.button
-        ref={fabRef}
-        type="button"
-        className="ask-sri-fab"
-        onClick={() => {
-          setIsOpen((prev) => !prev);
-          setShowPopup(false);
-        }}
-        whileHover={reduced ? undefined : { scale: 1.05 }}
-        whileTap={reduced ? undefined : { scale: 0.95 }}
-        aria-label={isOpen ? 'Close Ask Sri assistant' : 'Open Ask Sri chat assistant'}
-        aria-expanded={isOpen}
-        aria-controls="ask-sri-dialog"
-      >
-        {isOpen ? <X size={20} aria-hidden="true" /> : <MessageSquare size={20} aria-hidden="true" />}
-        {showPopup && !isOpen && <span className="fab-notification-dot" aria-hidden="true" />}
-      </motion.button>
+      {/* Launcher now lives inside Navbar (desktop Ask Sri button & mobile drawer). */}
 
       <AnimatePresence>
         {isOpen && (
@@ -448,7 +444,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: reduced ? 0.12 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reduced ? 0.12 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-label="Ask Sri — Portfolio Assistant"
           >
@@ -467,10 +463,10 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
               <button
                 type="button"
                 className="panel-close"
-                onClick={() => setIsOpen(false)}
+                onClick={() => onOpenChange(false)}
                 aria-label="Close chat"
               >
-                <X size={15} aria-hidden="true" />
+                <X size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
@@ -537,7 +533,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
                 ref={inputRef}
                 type="text"
                 className="ask-sri-input"
-                placeholder="Ask me anything..."
+                placeholder="Ask about projects, skills, or resume"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => {
@@ -557,7 +553,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ onNavigate, activeSection, openSignal
                 disabled={!inputValue.trim() || isStreaming}
                 aria-label="Send message"
               >
-                <Send size={15} aria-hidden="true" />
+                <Send size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
           </motion.div>

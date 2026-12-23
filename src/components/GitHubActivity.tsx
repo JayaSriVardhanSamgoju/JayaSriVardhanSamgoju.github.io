@@ -1,6 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { motion } from 'motion/react';
 import { ArrowUpRight, GitCommitHorizontal } from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
+import { useMotion } from '../hooks/useMotion';
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface GitHubRepo {
   id: number;
@@ -34,6 +38,7 @@ interface GitHubActivityProps {
 
 const GitHubActivity: React.FC<GitHubActivityProps> = ({ onRepoCount }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const { reduced } = useMotion();
   const [repos, setRepos] = useState<GitHubRepo[] | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'hidden'>('idle');
 
@@ -128,7 +133,7 @@ const GitHubActivity: React.FC<GitHubActivityProps> = ({ onRepoCount }) => {
       <div className="gh-panel-head">
         <span className="gh-panel-title">
           <GitCommitHorizontal size={15} aria-hidden="true" />
-          <span>Recent GitHub Activity</span>
+          <span>Recent GitHub activity</span>
         </span>
         <a
           href={personalInfo.github}
@@ -149,8 +154,14 @@ const GitHubActivity: React.FC<GitHubActivityProps> = ({ onRepoCount }) => {
         </div>
       ) : (
         <ul className="gh-repo-list">
-          {repos?.map((repo) => (
-            <li key={repo.id} className="gh-repo-row">
+          {repos?.map((repo, index) => (
+            <motion.li
+              key={repo.id}
+              className="gh-repo-row"
+              initial={reduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : index * 0.04, ease: EASE }}
+            >
               <a
                 href={repo.html_url}
                 target="_blank"
@@ -167,7 +178,7 @@ const GitHubActivity: React.FC<GitHubActivityProps> = ({ onRepoCount }) => {
                   <span>{formatRelativeDate(repo.pushed_at)}</span>
                 </div>
               </a>
-            </li>
+            </motion.li>
           ))}
         </ul>
       )}

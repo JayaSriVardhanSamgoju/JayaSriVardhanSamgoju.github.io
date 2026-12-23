@@ -87,7 +87,7 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
                 clipPath: active ? 'inset(0% 0% 0% 0%)' : 'inset(6% 0% 0% 0%)',
               }
       }
-      transition={{ duration: reduced || inline ? 0 : 0.32, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: reduced || inline ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
       style={inline ? undefined : { pointerEvents: active ? 'auto' : 'none' }}
       role="region"
       aria-label={`${title} pipeline architecture`}
@@ -95,7 +95,7 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
     >
       {!inline && (
         <div className="flow-overlay-header">
-          <span className="flow-overlay-kicker">PIPELINE ARCHITECTURE</span>
+          <span className="flow-overlay-kicker">Pipeline architecture</span>
           <span className="flow-overlay-title">{title}</span>
         </div>
       )}
@@ -136,7 +136,7 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
               y1={y}
               x2={W - 24}
               y2={y}
-              stroke="#9EA3AF"
+              stroke="var(--panel-ink-2)"
               strokeWidth="0.75"
               strokeDasharray="3 6"
             />
@@ -164,7 +164,7 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
                       pathLength: {
                         duration: 0.55,
                         delay: active || inline ? 0.08 + i * 0.04 : 0,
-                        ease: [0.16, 1, 0.3, 1],
+                        ease: [0.22, 1, 0.36, 1],
                       },
                     }
               }
@@ -192,7 +192,7 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
                   : {
                       duration: 0.28,
                       delay: active || inline ? 0.06 + i * 0.04 : 0,
-                      ease: [0.16, 1, 0.3, 1],
+                      ease: [0.22, 1, 0.36, 1],
                     }
               }
             >
@@ -202,8 +202,8 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
                 width={pos.w}
                 height={pos.h}
                 rx="8"
-                fill="#151822"
-                stroke="#32394D"
+                fill="var(--panel-node)"
+                stroke="var(--panel-line)"
                 strokeWidth="1.2"
               />
               <rect
@@ -213,15 +213,15 @@ const FlowGraph: React.FC<FlowGraphProps> = ({ flow, active, id, title, inline =
                 height="2"
                 rx="1"
                 fill="var(--accent)"
-                opacity="0.85"
+                opacity="0.9"
               />
               <text
                 x={pos.x}
                 y={pos.y + (lines.length > 1 ? -4 : 4)}
                 textAnchor="middle"
-                fill="#ECEAE4"
+                fill="var(--panel-ink)"
                 fontFamily="var(--font-mono)"
-                fontSize="11.5"
+                fontSize="12"
                 fontWeight="500"
               >
                 {lines.map((line, li) => (

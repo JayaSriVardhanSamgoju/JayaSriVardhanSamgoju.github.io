@@ -1,18 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-
-type Theme = 'dark' | 'light';
-
-interface ThemeContextValue {
-  theme: Theme;
-  toggleTheme: (event?: React.MouseEvent<HTMLElement> | KeyboardEvent) => void;
-  setTheme: (next: Theme) => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
-  toggleTheme: () => {},
-  setTheme: () => {},
-});
+import React, { useState, useEffect, useCallback, type ReactNode } from 'react';
+import { ThemeContext, type Theme } from '../hooks/useTheme';
 
 const STORAGE_KEY = 'oc-theme';
 
@@ -33,7 +20,7 @@ function getInitialTheme(): Theme {
 }
 
 function updateThemeMeta(theme: Theme) {
-  const color = theme === 'light' ? '#F6F5F1' : '#0A0B0E';
+  const color = theme === 'light' ? '#F5F2EA' : '#0B0D0C';
   const meta =
     document.querySelector('meta[name="theme-color"]:not([media])') ||
     document.querySelector('meta[name="theme-color"]');
@@ -44,9 +31,6 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [theme, setThemeState] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
-    if (!document.documentElement.getAttribute('data-palette')) {
-      document.documentElement.setAttribute('data-palette', 'A');
-    }
     document.documentElement.setAttribute('data-theme', theme);
     updateThemeMeta(theme);
     try {
@@ -113,7 +97,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             },
             {
               duration: 480,
-              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
               pseudoElement: '::view-transition-new(root)',
             }
           );
@@ -152,7 +136,3 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     </ThemeContext.Provider>
   );
 };
-
-export function useTheme(): ThemeContextValue {
-  return useContext(ThemeContext);
-}

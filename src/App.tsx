@@ -7,11 +7,7 @@ import { useMotion } from './hooks/useMotion';
 
 import SmoothScroll from './components/SmoothScroll';
 import AmbientBackground from './components/AmbientBackground';
-import GrainOverlay from './components/GrainOverlay';
 import ScrollProgress from './components/ScrollProgress';
-import PalettePreview from './components/PalettePreview';
-import Preloader from './components/Preloader';
-import ScreenSplit from './components/ScreenSplit';
 import Hero from './components/Hero';
 import StackTicker from './components/StackTicker';
 import Navbar from './components/Navbar';
@@ -28,40 +24,18 @@ const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const ProjectSpotlight = lazy(() => import('./components/ProjectSpotlight'));
 
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
-const INTRO_STORAGE_KEY = 'oc-intro-seen';
 
-function shouldPlayIntro(): boolean {
-  try {
-    if (window.location.hash && window.location.hash.length > 1) return false;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
-    return sessionStorage.getItem(INTRO_STORAGE_KEY) !== '1';
-  } catch {
-    return false;
-  }
-}
-
-const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void }> = ({
-  onIntroStateChange,
-}) => {
+const PortfolioContent: React.FC = () => {
   const lenis = useLenis();
   const { reduced } = useMotion();
 
-  // Intro runs once per session as an overlay; ALL sections stay mounted in DOM for SEO & hash links
-  const [introPhase, setIntroPhase] = useState<'PRELOADER' | 'SPLIT' | 'DONE'>(() =>
-    shouldPlayIntro() ? 'PRELOADER' : 'DONE'
-  );
   const [activeSection, setActiveSection] = useState('hero');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [spotlightProject, setSpotlightProject] = useState<Project | null>(null);
   const [chatSignal, setChatSignal] = useState<{ seq: number; prefill?: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [showBackTop, setShowBackTop] = useState(false);
-
-  const introActive = introPhase !== 'DONE';
-
-  useEffect(() => {
-    onIntroStateChange(introActive);
-  }, [introActive, onIntroStateChange]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -69,7 +43,7 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
   }, []);
 
   const handleCopyEmail = useCallback(() => {
-    void navigator.clipboard?.writeText(personalInfo.email);
+    void navigator.clipboard?.writeText(personalInfo.email).catch(() => {});
     showToast(`Copied ${personalInfo.email}`);
   }, [showToast]);
 
@@ -87,12 +61,13 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
 
       const el = document.getElementById(sectionId);
       if (!el) return;
+      const mobileTopOffset = window.matchMedia?.('(min-width: 1024px)').matches ? -24 : -80;
       if (lenis) {
         lenis.scrollTo(
           el,
           immediate || reduced
-            ? { immediate: true, offset: -20 }
-            : { offset: -20, duration: 1.25, easing: easeOutExpo }
+            ? { immediate: true, offset: mobileTopOffset }
+            : { offset: mobileTopOffset, duration: 1.25, easing: easeOutExpo }
         );
       } else {
         el.scrollIntoView({ behavior: immediate || reduced ? 'auto' : 'smooth' });
@@ -175,19 +150,6 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
     setChatSignal((prev) => ({ seq: (prev?.seq ?? 0) + 1, prefill: question }));
   }, []);
 
-  const handleReplayIntro = useCallback(() => {
-    try {
-      sessionStorage.removeItem(INTRO_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    scrollToSection('top', true);
-    setIntroPhase('PRELOADER');
-  }, [scrollToSection]);
-
-  const handlePreloaderDone = useCallback(() => setIntroPhase('SPLIT'), []);
-  const handleSplitDone = useCallback(() => setIntroPhase('DONE'), []);
-
   return (
     <div className="App">
       <a href="#main-content" className="skip-link">
@@ -195,22 +157,19 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
       </a>
 
       <AmbientBackground />
-      <GrainOverlay />
-      <ScrollProgress visible={!introActive} />
-      <PalettePreview />
-
-      {introPhase === 'PRELOADER' && <Preloader onComplete={handlePreloaderDone} />}
-      {introPhase === 'SPLIT' && <ScreenSplit onComplete={handleSplitDone} />}
+      <ScrollProgress visible />
 
       <Navbar
         activeSection={activeSection}
         onNavigate={(id) => scrollToSection(id, false)}
         onOpenPalette={() => setPaletteOpen(true)}
+        onToggleChat={() => setChatOpen((prev) => !prev)}
+        chatOpen={chatOpen}
       />
 
       {/* All sections stay in DOM from first render — SEO & anchor links always work */}
       <main id="main-content" className="page-main">
-        <Hero onViewWork={() => scrollToSection('projects', false)} ready={!introActive} />
+        <Hero onViewWork={() => scrollToSection('projects', false)} />
         <StackTicker />
         <About onNavigate={(id) => scrollToSection(id, false)} />
         <Projects onOpenSpotlight={handleOpenSpotlight} />
@@ -235,7 +194,7 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.22 }}
           >
-            <ArrowUp size={16} aria-hidden="true" />
+            <ArrowUp size={18} strokeWidth={1.5} aria-hidden="true" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -246,6 +205,8 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
           onNavigate={(id) => scrollToSection(id, false)}
           activeSection={activeSection}
           openSignal={chatSignal}
+          isOpen={chatOpen}
+          onOpenChange={setChatOpen}
         />
       </Suspense>
 
@@ -256,7 +217,6 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
           onNavigate={(id) => scrollToSection(id, false)}
           onOpenProject={handleOpenSpotlight}
           onOpenChat={() => setChatSignal((prev) => ({ seq: (prev?.seq ?? 0) + 1 }))}
-          onReplayIntro={handleReplayIntro}
           onCopyEmail={handleCopyEmail}
         />
       </Suspense>
@@ -290,11 +250,9 @@ const PortfolioContent: React.FC<{ onIntroStateChange: (active: boolean) => void
 };
 
 function App() {
-  const [introActive, setIntroActive] = useState<boolean>(() => shouldPlayIntro());
-
   return (
-    <SmoothScroll enabled={!introActive}>
-      <PortfolioContent onIntroStateChange={setIntroActive} />
+    <SmoothScroll enabled>
+      <PortfolioContent />
     </SmoothScroll>
   );
 }

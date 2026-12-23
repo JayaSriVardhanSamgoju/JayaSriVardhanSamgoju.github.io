@@ -15,10 +15,10 @@ import emailjs from '@emailjs/browser';
 import { contactContent, personalInfo } from '../data/portfolioData';
 import { useMotion } from '../hooks/useMotion';
 import Reveal from './Reveal';
-import MagneticButton from './MagneticButton';
+import Magnetic from './Magnetic';
+import SectionHeader from './SectionHeader';
 import { GithubIcon, LinkedinIcon } from './Icons';
 
-const OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const MIN_FILL_MS = 3000;
 
 interface ContactProps {
@@ -86,9 +86,12 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
 
     setStatus('loading');
     try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+      const serviceId =
+        import.meta.env.VITE_EMAILJS_SERVICE_ID || import.meta.env.REACT_APP_EMAILJS_SERVICE_ID;
+      const templateId =
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID || import.meta.env.REACT_APP_EMAILJS_TEMPLATE_ID;
+      const publicKey =
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY || import.meta.env.REACT_APP_EMAILJS_PUBLIC_KEY;
       const isConfigured =
         serviceId &&
         templateId &&
@@ -136,106 +139,106 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
     }
   };
 
-  const titleParts = contactContent.heading.split(' ');
-
   return (
     <section className="sp-section" id="contact" aria-labelledby="contact-heading">
       <div className="sp-container">
-        <header className="sp-section-header">
-          <div className="sp-section-meta">
-            <span className="sp-section-index">({contactContent.index})</span>
-            <span className="sp-section-label">{contactContent.label}</span>
-          </div>
-          <motion.div
-            className="sp-trace-divider"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: reduced ? 0 : 0.75, ease: OUT_EXPO }}
-            aria-hidden="true"
-          >
-            <span className="sp-trace-head" />
-          </motion.div>
-          <h2 id="contact-heading" className="sp-section-title">
-            {titleParts.map((w, i) => (
-              <React.Fragment key={i}>
-                {w === contactContent.italicWord ? <em>{w}</em> : w}
-                {i < titleParts.length - 1 ? ' ' : ''}
-              </React.Fragment>
-            ))}
-          </h2>
-        </header>
+        <SectionHeader
+          id="contact-heading"
+          index={contactContent.index}
+          label={contactContent.label}
+          heading={contactContent.heading}
+          italicWord={contactContent.italicWord}
+        />
 
         <div className="contact-layout">
-          <Reveal className="contact-info">
+          <div className="contact-info">
             {personalInfo.availability && (
-              <p className="contact-availability">
-                <span className="hero-status-dot" aria-hidden="true" />
-                <span>{personalInfo.availability}</span>
-              </p>
+              <Reveal delay={0} duration={0.34} y={8}>
+                <p className="contact-availability">
+                  <span className="hero-status-dot" aria-hidden="true" />
+                  <span>{personalInfo.availability}</span>
+                </p>
+              </Reveal>
             )}
-            <h3 className="contact-subheading">{contactContent.subheading}</h3>
-            <p className="contact-desc">{contactContent.description}</p>
+            <Reveal delay={0.04} duration={0.36} y={8}>
+              <h3 className="contact-subheading">{contactContent.subheading}</h3>
+              <p className="contact-desc">{contactContent.description}</p>
+            </Reveal>
 
-            <div className="contact-email-row">
-              <a href={`mailto:${personalInfo.email}`} className="contact-email-link animated-link">
-                <Mail size={16} aria-hidden="true" />
-                <span>{personalInfo.email}</span>
-              </a>
-              <button
-                type="button"
-                className="btn-copy-email"
-                onClick={handleCopy}
-                aria-label="Copy email address"
-              >
-                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-
-            <div className="contact-actions">
-              <a
-                href={personalInfo.resumePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
-              >
-                <FileText size={15} aria-hidden="true" />
-                <span>View My Resume</span>
-              </a>
-              <div className="contact-socials" aria-label="Direct links">
-                <a
-                  href={`mailto:${personalInfo.email}`}
-                  className="hero-social-link"
-                  aria-label={`Email ${personalInfo.email}`}
-                >
-                  <Mail size={18} aria-hidden="true" />
+            <Reveal delay={0.08} duration={0.36} y={8}>
+              <div className="contact-email-row">
+                <a href={`mailto:${personalInfo.email}`} className="contact-email-link animated-link">
+                  <Mail size={16} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{personalInfo.email}</span>
                 </a>
-                <a
-                  href={personalInfo.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-social-link"
-                  aria-label="GitHub profile"
+                <button
+                  type="button"
+                  className="btn-copy-email"
+                  onClick={handleCopy}
+                  aria-label="Copy email address"
                 >
-                  <GithubIcon />
-                </a>
-                <a
-                  href={personalInfo.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hero-social-link"
-                  aria-label="LinkedIn profile"
-                >
-                  <LinkedinIcon />
-                </a>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={copied ? 'copied' : 'copy'}
+                      className="btn-copy-inner"
+                      initial={reduced ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={reduced ? undefined : { opacity: 0 }}
+                      transition={{ duration: reduced ? 0 : 0.16 }}
+                    >
+                      {copied ? <Check size={14} strokeWidth={1.5} aria-hidden="true" /> : <Copy size={14} strokeWidth={1.5} aria-hidden="true" />}
+                      <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+
+            <Reveal delay={0.12} duration={0.36} y={8}>
+              <div className="contact-actions">
+                <a
+                  href={personalInfo.resumePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                >
+                  <FileText size={16} strokeWidth={1.5} aria-hidden="true" />
+                  <span>View My Resume</span>
+                </a>
+                <div className="contact-socials" aria-label="Direct links">
+                  <a
+                    href={`mailto:${personalInfo.email}`}
+                    className="hero-social-icon contact-social-link"
+                    aria-label={`Email ${personalInfo.email}`}
+                  >
+                    <Mail size={18} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                  <a
+                    href={personalInfo.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-social-icon contact-social-link"
+                    aria-label="GitHub profile"
+                  >
+                    <GithubIcon />
+                  </a>
+                  <a
+                    href={personalInfo.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-social-icon contact-social-link"
+                    aria-label="LinkedIn profile"
+                  >
+                    <LinkedinIcon />
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+          </div>
 
           <Reveal delay={0.08}>
-            <motion.form
-              className="contact-form-card sp-hairline-card"
+              <motion.form
+              className="contact-form-card"
               onSubmit={handleSubmit}
               noValidate
               animate={status === 'error' && !reduced ? { x: [-8, 8, -8, 8, -4, 4, 0] } : { x: 0 }}
@@ -260,58 +263,64 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                 />
               </div>
 
-              <div className="sp-field">
-                <input
-                  type="text"
-                  name="name"
-                  id="contact-name"
-                  className="sp-input"
-                  placeholder=" "
-                  value={formData.name}
-                  onChange={handleChange}
-                  autoComplete="name"
-                  required
-                />
-                <label htmlFor="contact-name" className="sp-label">
-                  Your Name
-                </label>
-                <span className="sp-field-line" aria-hidden="true" />
-              </div>
+              <Reveal delay={0.04} duration={0.32} y={8}>
+                <div className="sp-field">
+                  <input
+                    type="text"
+                    name="name"
+                    id="contact-name"
+                    className="sp-input"
+                    placeholder=" "
+                    value={formData.name}
+                    onChange={handleChange}
+                    autoComplete="name"
+                    required
+                  />
+                  <label htmlFor="contact-name" className="sp-label">
+                    Your Name
+                  </label>
+                  <span className="sp-field-line" aria-hidden="true" />
+                </div>
+              </Reveal>
 
-              <div className="sp-field">
-                <input
-                  type="email"
-                  name="email"
-                  id="contact-email"
-                  className="sp-input"
-                  placeholder=" "
-                  value={formData.email}
-                  onChange={handleChange}
-                  autoComplete="email"
-                  required
-                />
-                <label htmlFor="contact-email" className="sp-label">
-                  Your Email
-                </label>
-                <span className="sp-field-line" aria-hidden="true" />
-              </div>
+              <Reveal delay={0.08} duration={0.32} y={8}>
+                <div className="sp-field">
+                  <input
+                    type="email"
+                    name="email"
+                    id="contact-email"
+                    className="sp-input"
+                    placeholder=" "
+                    value={formData.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                    required
+                  />
+                  <label htmlFor="contact-email" className="sp-label">
+                    Your Email
+                  </label>
+                  <span className="sp-field-line" aria-hidden="true" />
+                </div>
+              </Reveal>
 
-              <div className="sp-field sp-field--textarea">
-                <textarea
-                  name="message"
-                  id="contact-message"
-                  className="sp-input sp-textarea"
-                  placeholder=" "
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows={4}
-                  required
-                />
-                <label htmlFor="contact-message" className="sp-label">
-                  Message / Suggestion
-                </label>
-                <span className="sp-field-line" aria-hidden="true" />
-              </div>
+              <Reveal delay={0.12} duration={0.32} y={8}>
+                <div className="sp-field sp-field--textarea">
+                  <textarea
+                    name="message"
+                    id="contact-message"
+                    className="sp-input sp-textarea"
+                    placeholder=" "
+                    value={formData.message}
+                    onChange={handleChange}
+                    rows={4}
+                    required
+                  />
+                  <label htmlFor="contact-message" className="sp-label">
+                    Message / Suggestion
+                  </label>
+                  <span className="sp-field-line" aria-hidden="true" />
+                </div>
+              </Reveal>
 
               <div className="contact-counter" aria-live="polite">
                 {formData.message.length} / {MAX_CHARS}
@@ -323,9 +332,10 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                     key="err"
                     role="alert"
                     className="contact-status contact-status--error"
-                    initial={{ opacity: 0, y: -6 }}
+                    initial={reduced ? false : { opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
+                    exit={reduced ? undefined : { opacity: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <AlertCircle size={16} aria-hidden="true" />
                     <span>{errorMsg}</span>
@@ -337,9 +347,10 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                     role="status"
                     aria-live="polite"
                     className="contact-status contact-status--success"
-                    initial={{ opacity: 0, y: -6 }}
+                    initial={reduced ? false : { opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
+                    exit={reduced ? undefined : { opacity: 0 }}
+                    transition={{ duration: reduced ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <CheckCircle2 size={16} aria-hidden="true" />
                     <span>Message prepared. Thank you for reaching out.</span>
@@ -347,7 +358,7 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                 )}
               </AnimatePresence>
 
-              <MagneticButton strength={6} className="contact-submit-wrap">
+              <Magnetic strength={0.14} className="contact-submit-magnetic">
                 <button
                   type="submit"
                   className="btn-primary contact-submit-btn"
@@ -356,16 +367,16 @@ const Contact: React.FC<ContactProps> = ({ onCopyEmail }) => {
                   {status === 'loading' ? (
                     <>
                       <Loader2 size={16} className="spin-icon" aria-hidden="true" />
-                      <span>Sending...</span>
+                      <span>Sending</span>
                     </>
                   ) : (
                     <>
-                      <Send size={16} aria-hidden="true" />
-                      <span>Send Message</span>
+                      <Send size={16} strokeWidth={1.5} aria-hidden="true" />
+                      <span>Send message</span>
                     </>
                   )}
                 </button>
-              </MagneticButton>
+              </Magnetic>
             </motion.form>
           </Reveal>
         </div>

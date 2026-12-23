@@ -3,8 +3,9 @@ import { motion } from 'motion/react';
 import { skillsCategories, skillsContent } from '../data/portfolioData';
 import { useMotion } from '../hooks/useMotion';
 import StackMap from './StackMap';
+import SectionHeader from './SectionHeader';
 
-const OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface SkillsSectionProps {
   onOpenProjectById: (id: string) => void;
@@ -14,7 +15,6 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({ onOpenProjectById }) => {
   const { reduced } = useMotion();
   const [activeId, setActiveId] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const titleParts = skillsContent.heading.split(' ');
 
   const allTabs: (number | null)[] = [null, ...skillsCategories.map((c) => c.id)];
 
@@ -42,30 +42,14 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({ onOpenProjectById }) => {
   return (
     <section className="sp-section" id="skills" aria-labelledby="skills-heading">
       <div className="sp-container">
-        <header className="sp-section-header">
-          <div className="sp-section-meta">
-            <span className="sp-section-index">({skillsContent.index})</span>
-            <span className="sp-section-label">{skillsContent.label}</span>
-          </div>
-          <motion.div
-            className="sp-trace-divider"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: reduced ? 0 : 0.75, ease: OUT_EXPO }}
-            aria-hidden="true"
-          >
-            <span className="sp-trace-head" />
-          </motion.div>
-          <h2 id="skills-heading" className="sp-section-title">
-            {titleParts.map((w, i) => (
-              <React.Fragment key={i}>
-                {w === skillsContent.italicWord ? <em>{w}</em> : w}
-                {i < titleParts.length - 1 ? ' ' : ''}
-              </React.Fragment>
-            ))}
-          </h2>
-        </header>
+        <SectionHeader
+          id="skills-heading"
+          index={skillsContent.index}
+          label={skillsContent.label}
+          heading={skillsContent.heading}
+          italicWord={skillsContent.italicWord}
+          intro={skillsContent.intro}
+        />
 
         <div className="skills-filter-bar" role="tablist" aria-label="Skill categories" data-lenis-prevent>
           <button
@@ -80,7 +64,15 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({ onOpenProjectById }) => {
             onClick={() => setActiveId(null)}
             onKeyDown={(e) => handleKeyDown(e, 0)}
           >
-            All
+            <span>All</span>
+            {activeId === null && (
+              <motion.span
+                layoutId="skills-tab-underline"
+                className="skills-tab-underline"
+                transition={reduced ? { duration: 0 } : { duration: 0.28, ease: EASE }}
+                aria-hidden="true"
+              />
+            )}
           </button>
           {skillsCategories.map((cat, idx) => {
             const tabIdx = idx + 1;
@@ -100,6 +92,14 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({ onOpenProjectById }) => {
                 onKeyDown={(e) => handleKeyDown(e, tabIdx)}
               >
                 <span>{cat.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="skills-tab-underline"
+                    className="skills-tab-underline"
+                    transition={reduced ? { duration: 0 } : { duration: 0.28, ease: EASE }}
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
