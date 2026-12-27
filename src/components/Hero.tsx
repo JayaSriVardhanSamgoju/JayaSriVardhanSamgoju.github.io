@@ -118,6 +118,26 @@ const Hero: React.FC<HeroProps> = ({ onViewWork }) => {
             </span>
           </h1>
 
+          {/* Mobile-only circular portrait directly after title */}
+          <motion.div
+            className="hero-mobile-portrait"
+            initial={reduced ? false : { opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 0.72, delay: reduced ? 0 : 0.28, ease: EASE }}
+          >
+            <span className="hero-mobile-crescent" aria-hidden="true" />
+            <div className="hero-mobile-circle">
+              <img
+                src={personalInfo.heroImage}
+                alt={`Portrait of ${personalInfo.name}`}
+                width={614}
+                height={768}
+                className="hero-mobile-img"
+                decoding="async"
+              />
+            </div>
+          </motion.div>
+
           <motion.p
             className="hero-role-static"
             initial={reduced ? false : { opacity: 0, y: 10 }}

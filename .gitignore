@@ -3,20 +3,37 @@
 /.pnp
 .pnp.js
 
-# testing
+# testing & tooling caches
 /coverage
+/.vite
+*.tsbuildinfo
 
-# production
+# production (legacy CRA build) & deployment metadata
 /build
-/project_files
-# misc
-.DS_Store
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+/.vercel
 
+# local documents, archives & audit artifacts
+/project_files
+/unslop
+unslop_portfolio_audit_report.md
+*_audit_report.md
+*_preview.md
+
+# environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
+*.log
